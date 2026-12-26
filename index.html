@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<title>waddeyGoldey pantau</title>
+<meta name="claude:search" content="Dashboard telefon untuk memantau robot dagangan emas M1. Harga semasa yang berpusing dan chart kecil di atas, kemudian meter trade separuh bulatan, suis ON/OFF, butang tutup semua, untung, risiko, spread, kalendar untung dan sejarah trade. Gelap, biru untuk untung dan merah lembut untuk rugi.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080a10"><meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="waddeyGoldey">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#080a10;--card:#0f1420;--line:#232c3f;--ink:#e4eaf4;--dim:#93a0b8;--up:#58a6ff;--dn:#f46876;--mint:#70d6be;--ruby:#ff2a50}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.glow{position:fixed;inset:0 0 auto;height:min(78vh,640px);pointer-events:none;opacity:0;transition:opacity 1.2s;z-index:-1}
+#gu{background:radial-gradient(90% 78% at 50% 0,#1f5fb0 0,#10294f80 45%,#080a1000 100%)}#gd{background:radial-gradient(90% 78% at 50% 0,#9c1637 0,#470d1f80 45%,#080a1000 100%)}
+#splash{position:fixed;inset:0;z-index:9;background:#080a10;display:grid;place-content:center;justify-items:center;gap:18px;font-size:22px;font-weight:600;transition:opacity .45s}#splash span span{color:var(--ruby)}#splash svg{width:132px;height:132px}#splash.go{opacity:0;pointer-events:none}
+main{max-width:1040px;margin:auto;padding:14px 16px 40px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font-size:18px;font-weight:600;margin:0}h1 span{color:var(--ruby)}h2{font-size:15px;font-weight:600;margin:0}
+p{margin:0}.dim{color:var(--dim)}small{font-size:13px;color:var(--dim)}
+.st{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim)}.st i{width:9px;height:9px;border-radius:50%;background:var(--mint)}.off .st i{background:var(--dn)}
+.warn{background:#3a141d;border:1px solid #7c2f3f;border-radius:12px;padding:12px 14px}
+.off .live{opacity:.45}
+section{background:#0f1420e6;border:1px solid var(--line);box-shadow:inset 0 1px #ffffff0d;border-radius:16px;padding:16px}
+button{font:500 14px Inter,system-ui,sans-serif;color:var(--dim);background:none;border:0;border-radius:9px;min-height:44px;padding:0 10px;cursor:pointer}
+button:disabled{cursor:default;opacity:.45}button:focus-visible,svg:focus-visible,input:focus-visible{outline:2px solid var(--up);outline-offset:2px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:#0a0e17;border-radius:12px;padding:4px}.seg button[aria-pressed=true]{background:#1c2740;color:var(--ink)}
+.px{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px}.px b{font-size:clamp(50px,15.5vw,76px);line-height:1.1;font-weight:600;letter-spacing:-.03em;display:flex;font-variant-numeric:tabular-nums;transition:color .9s}.px b span{font-size:inherit;letter-spacing:0;margin:0 -.02em}.px b.fu{color:#8cc4ff;transition:none}.px b.fd{color:#ff8c99;transition:none}
+.px i{display:block;height:1.1em;overflow:hidden;font-style:normal}.px i u{display:block;text-decoration:none;transition:transform .7s cubic-bezier(.2,.8,.2,1)}.px i u s{display:block;height:1.1em;text-decoration:none}.px span{font-size:17px;font-weight:600}
+.big{font-size:27px;font-weight:600;line-height:1.25}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.rows .row+.row{margin-top:9px}.row b{text-align:right}
+.up{color:var(--up)}.dn{color:var(--dn)}
+svg{display:block;width:100%;touch-action:pan-y;overflow:visible}svg text{font:13px Inter,system-ui,sans-serif;fill:var(--dim)}
+.tip{min-height:22px;font-size:13px;color:var(--dim);margin:2px 0 8px}.tip b{color:var(--ink);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--dim);margin-top:8px}.key i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+#gauge{max-width:340px;margin:6px auto 0}#needle{transition:transform .9s cubic-bezier(.3,1.3,.5,1)}#gauge path{transition:stroke-dashoffset .9s,stroke-dasharray .9s}#gauge .v{font-size:31px;font-weight:600}#gauge .p{font-size:15px;font-weight:600;fill:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal small{text-align:center}.cal button{min-height:52px;padding:5px 0;border-radius:8px;background:#141b2a;color:var(--dim);font-size:13px;line-height:1.35;display:block}.cal button b{display:block;color:#fff;font-weight:600;letter-spacing:-.02em}.cal button.hv{color:#e4eaf4}.cal button[aria-pressed=true]{outline:2px solid #e4eaf4;outline-offset:-1px}.cal button:disabled{opacity:.35}
+.bar{height:8px;border-radius:4px;background:#1a2742;margin:10px 0 12px;overflow:hidden}.bar i{display:block;height:100%;border-radius:4px;background:var(--up)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#auto{flex:none;width:76px;height:44px;border-radius:22px;background:#2a3348;position:relative;padding:0}#auto::after{content:"";position:absolute;top:5px;left:5px;width:34px;height:34px;border-radius:50%;background:#c6cfdf}
+#auto[aria-checked=true]{background:#2f7fe0}#auto[aria-checked=true]::after{left:37px;background:#fff}
+#close{width:100%;margin-top:14px;min-height:50px;background:#6d2231;color:#ffe3e7;font-size:15px;font-weight:600}
+.why{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+ol{list-style:none;margin:6px 0 0;padding:0}li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}li:first-child{border:0}
+li>b{font-weight:600;font-variant-numeric:tabular-nums}.tag{font-size:13px;font-weight:600;text-align:center;border-radius:7px;padding:3px 0;background:#132743;color:#a9d0ff}.tag.s{background:#38161f;color:#ffb3bd}
+#more,#out{width:100%;border:1px solid var(--line);margin-top:8px;color:var(--ink)}
+.demo{border-style:dashed;background:none}
+#login{max-width:400px;width:100%;margin:12vh auto 0;display:grid;gap:12px}#login label{display:grid;gap:5px;font-size:14px;color:var(--dim)}
+input{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:#0a0e17;border:1px solid var(--line);border-radius:10px;min-height:48px;padding:0 12px;width:100%}#login button{background:#2f7fe0;color:#fff;min-height:50px;font-size:15px}
+@media(min-width:760px){main{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}header,.warn,.wide,#login{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){.st i{animation:p 2s infinite}@keyframes p{50%{opacity:.35}}.ping{animation:q 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes q{from{transform:scale(1);opacity:.7}to{transform:scale(3.4);opacity:0}}#splash path{stroke-dasharray:720;animation:w .9s ease-out both}@keyframes w{from{stroke-dashoffset:720}}#splash circle{animation:z .35s .75s both}@keyframes z{from{opacity:0}}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}#splash,.ping{display:none}}
+</style></head><body><div class="glow" id="gu"></div><div class="glow" id="gd"></div>
+<div id="splash" aria-hidden="true"><svg viewBox="60 100 400 300" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="lr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a78"/><stop offset="1" stop-color="#d3123c"/></linearGradient></defs><path d="M112 178L188 346L256 218L324 346L400 168" stroke="#ff2a50" stroke-opacity=".16" stroke-width="74"/><path d="M112 178L188 346L256 218L324 346L400 168" stroke="url(#lr)" stroke-width="36"/><circle cx="400" cy="160" r="38" fill="#70b6ff" stroke="#080a10" stroke-width="13"/></svg><span>waddeyGoldey <span>M1</span></span></div>
+<main id="app">
+<header><h1>waddeyGoldey <span>M1</span></h1><div class="st" role="status"><i></i><span id="st">Menyambung</span></div></header>
+<form id="login" hidden><h2>Log masuk dashboard</h2><label>Email<input id="em" type="email" autocomplete="username" required></label><label>Kata laluan<input id="pw" type="password" autocomplete="current-password" required></label><button>Log masuk</button><p id="le" class="dn" role="alert"></p></form>
+<div class="warn" id="warn" role="alert" hidden></div>
+<div class="wide live view" hidden><small id="pv" hidden>Pratonton dengan data contoh</small><div class="px"><b id="px" role="img"></b><span id="pd"></span></div><p class="dim" id="ps"></p></div>
+<section class="wide live view" hidden><p class="tip" id="t0" style="margin-top:0"></p><svg id="c0" height="250" tabindex="0" role="img" aria-label="Chart M1 satu jam terakhir"></svg><div class="key"><span><i style="background:#7ec8e3"></i>MA laju</span><span><i style="background:#ff2a50"></i>MA perlahan</span><span><i style="background:#70b6ff;width:9px;height:9px;border-radius:50%"></i>Dot BUY</span><span><i style="background:#f08092;width:9px;height:9px;border-radius:50%"></i>Dot SELL</span></div></section>
+<section class="live view" hidden><div class="row" id="gh"></div><svg id="gauge" viewBox="0 0 340 196" role="img" aria-label="Meter trade"></svg><div id="open"></div></section>
+<section class="view" hidden><div class="sw"><div><h2 id="ah"></h2><p class="dim" id="as" aria-live="polite"></p></div><button id="auto" role="switch" aria-labelledby="ah"></button></div><button id="close">TUTUP SEMUA</button><p class="dim" id="cs" aria-live="polite"></p></section>
+<div class="seg wide view" id="rng" role="group" aria-label="Tempoh" hidden><button data-r="1">Hari ini</button><button data-r="7">7 hari</button><button data-r="30">30 hari</button></div>
+<section class="view" hidden><p class="dim" id="hl"></p><div class="big" id="hv" style="font-size:34px"></div><p class="dim" id="hs"></p></section>
+<section class="live view rows" hidden><h2 style="margin-bottom:10px">Risiko</h2><div id="risk"></div></section>
+<section class="wide view" hidden><h2>Modal</h2><p class="tip" id="t1"></p><svg id="c1" height="190" tabindex="0" role="img" aria-label="Graf modal"></svg></section>
+<section class="view" hidden><h2>Kalendar untung</h2><p class="tip" id="t2"></p><div class="cal" id="cal"></div></section>
+<section class="view" hidden><div class="row"><h2>Sejarah trade</h2><small id="tc"></small></div><ol id="list"></ol><button id="more">Tunjuk lagi</button></section>
+<section class="wide demo" id="demo" hidden><p class="dim">Pratonton sahaja: semua angka ialah data contoh, dan butang tidak menyentuh EA sebenar. Tekan untuk lihat rupa setiap keadaan.</p><div class="seg" id="dm" role="group" aria-label="Keadaan contoh" style="margin-top:10px"><button data-s="on">Ada trade</button><button data-s="no">Tiada trade</button><button data-s="off">EA terputus</button></div></section>
+<button id="out" class="wide" hidden>Log keluar</button>
+</main>
+<script src="config.js"></script><script src="sample.js"></script><script src="app.js"></script>
+</body></html>
