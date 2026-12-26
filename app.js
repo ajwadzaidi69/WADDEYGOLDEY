@@ -18,7 +18,7 @@ let demoSec=4,tk=0;
 /* ---- kad ---- */
 const fl=()=>L.tr?+L.tr.pl:0,from=()=>L.day-(R-1)*DAY,span=()=>T.filter(x=>x[1]>=from());
 function status(){
- const o=off();$('app').className=o||netErr?'off':'';$('st').textContent=netErr?'Telefon tiada sambungan':o?`EA terputus, ${ago(age())} lalu`:`EA hidup, ${ago(age())} lalu`;
+ const o=off();$('app').className=o||netErr?'off':'';$('st').textContent=netErr?'Tiada sambungan internet':o?`EA terputus, ${ago(age())} lalu`:`EA hidup, ${ago(age())} lalu`;
  $('warn').hidden=!(o&&!netErr);if(o)$('warn').innerHTML=`<b>EA terputus sejak ${dm(now()-(DEMO?840:age()))}, ${hm(now()-(DEMO?840:age()))}.</b> Semak PC, internet dan MT5. Trade yang terbuka tidak diurus oleh EA selagi MT5 tertutup.`;
  control();
 }
@@ -47,7 +47,7 @@ function cards(){
  +`<div class="row"><span class="dim">Susut terbesar 30 hari</span><b class="${bad?'dn':''}">${f(mx)} ${cur}</b></div><div class="row"><span class="dim">Paras amaran susut</span><b>${f(ref,0)} ${cur}</b></div><div class="row"><span class="dim">Purata spread, ${+L.sprN} entry</span><b class="${hi?'dn':''}">${+L.sprN?f(sp,1)+' pip':'Belum ada'}${hi?', tinggi':''}</b></div>`
  +(bad?`<p class="warn" style="margin-top:12px">Susut dah melepasi paras amaran. Pertimbangkan OFF dulu.</p>`:'');
  $('tc').textContent=A.length+' trade';const Z=A.slice().reverse();
- $('list').innerHTML=Z.slice(0,show).map(x=>`<li><span class="tag ${x[2]<0?'s':''}">${x[2]>0?'BUY':'SELL'}</span><span>${dm(x[1])}, ${hm(x[1])}<br><small>${Math.max(1,Math.round((x[1]-x[0])/60))} minit @ ${f(x[3],L.dg)}</small></span><b class="${k(x[4])}">${s(x[4])}</b></li>`).join('')||'<li style="display:block" class="dim">Belum ada trade.</li>';
+ $('list').innerHTML=Z.slice(0,show).map(x=>`<li><span class="tag ${x[2]<0?'s':''}">${x[2]>0?'BUY':'SELL'}</span><span>${dm(x[1])}, ${hm(x[1])}<br><small>${Math.max(1,Math.round((x[1]-x[0])/60))} minit @ ${f(x[3],L.dg)}</small></span><b class="${k(x[4])}">${s(x[4])}</b></li>`).join('')||'<li style="display:block" class="dim no">Belum ada trade.</li>';
  $('more').hidden=Z.length<=show;document.querySelectorAll('#rng button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===R));
 }
 
@@ -81,7 +81,7 @@ function gauge(){
 const nice=(a,b,m=3)=>{const r=(b-a)/m||1,p=10**Math.floor(Math.log10(r)),q=[1,2,5,10].find(z=>z*p>=r)*p,o=[];for(let v=Math.ceil(a/q)*q;v<=b+1e-9;v+=q)o.push(v);return o};
 const hook=(g,n,at,put)=>{let i=n-1;const go=m=>{i=Math.max(0,Math.min(n-1,m));g._b=i<n-1?n-1-i:0;put(i)};go(n-1-(g._b||0));g.onpointermove=g.onpointerdown=e=>go(at(e.clientX-g.getBoundingClientRect().left));g.onpointerleave=()=>go(n-1);g.onkeydown=e=>{if(/Arrow(Left|Right)/.test(e.key)){e.preventDefault();go(i+(e.key==='ArrowLeft'?-1:1))}}};
 function candles(){
- const g=$('c0'),W=g.clientWidth,H=250,r=62,b=22,c=L.c||[];if(!W||!c.length)return;g.replaceChildren();const n=c.length,st=(W-r)/n,w=Math.max(2,st*.62),o=L.tr,X=i=>st*(i+.5);
+ const g=$('c0'),W=g.clientWidth,H=g.clientHeight,r=62,b=22,c=L.c||[];if(!W||!c.length)return;g.replaceChildren();const n=c.length,st=(W-r)/n,w=Math.max(2,st*.62),o=L.tr,X=i=>st*(i+.5);
  let lo=Math.min(...c.map(x=>x[3])),hi=Math.max(...c.map(x=>x[2]));const g0=hi-lo||1;(L.ma||[]).flat().forEach(v=>{if(v>lo-g0*.3&&v<hi+g0*.3){lo=Math.min(lo,v);hi=Math.max(hi,v)}});
  const ln=o?[[+o.e,o.d>0?'#58a6ff':'#f46876','',(o.d>0?'BUY ':'SELL ')+f(o.e,L.dg)],+o.s?[+o.s,'#70d6be','7 4','Stop '+pp((o.s-o.e)*o.d/L.pip)]:+o.g?[+o.g,'#93a0b8','2 4','Trailing mula']:null].filter(Boolean):[];
  ln.forEach(z=>{if(z[0]>lo-g0*.6&&z[0]<hi+g0*.6){lo=Math.min(lo,z[0]);hi=Math.max(hi,z[0])}});const pad=(hi-lo)*.07;lo-=pad;hi+=pad;const Y=v=>4+(hi-v)/(hi-lo)*(H-b-4),py=Y(L.px);
@@ -98,7 +98,7 @@ function candles(){
  hook(g,n,x=>Math.floor(x/st),i=>{const x=c[i];h.setAttribute('x1',X(i));h.setAttribute('x2',X(i));h.setAttribute('opacity',i===n-1?0:1);$('t0').innerHTML=i===n-1?'<b>M1, satu jam terakhir</b>':`<b>${hm(x[0])}</b> buka ${f(x[1],L.dg)}, tinggi ${f(x[2],L.dg)}, rendah ${f(x[3],L.dg)}, tutup ${f(x[4],L.dg)}`});
 }
 function equity(){
- const g=$('c1'),W=g.clientWidth,H=190,l=50,r=10,b=24,a=from(),e=Math.max(now(),a+60);if(!W)return;g.replaceChildren();let v=+L.bal-T.reduce((x,y)=>x+y[4],0);const P=[];
+ const g=$('c1'),W=g.clientWidth,H=g.clientHeight,l=50,r=10,b=24,a=from(),e=Math.max(now(),a+60);if(!W)return;g.replaceChildren();let v=+L.bal-T.reduce((x,y)=>x+y[4],0);const P=[];
  T.forEach(x=>{if(x[1]<a)v+=x[4]});P.push([a,v]);span().forEach(x=>{v+=x[4];P.push([x[1],v])});P.push([e,+L.bal+fl()]);
  let lo=Math.min(...P.map(p=>p[1])),hi=Math.max(...P.map(p=>p[1]));const pad=(hi-lo)*.1||10;lo-=pad;hi+=pad;const X=t=>l+(t-a)/(e-a)*(W-l-r),Y=z=>8+(hi-z)/(hi-lo)*(H-b-8);
  nice(lo,hi).forEach(z=>g.append(E('line',{x1:l,x2:W-r,y1:Y(z),y2:Y(z),stroke:'#1b2333'}),E('text',{x:l-8,y:Y(z)+4,'text-anchor':'end'},f(z,0))));
@@ -123,11 +123,11 @@ let wait=0;
 async function send(kind,v){
  if(cmd||off()||netErr)return;msg='';cmd={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),k:kind,v};control();
  if(DEMO){setTimeout(()=>{if(kind==='auto')L.auto=v;else{L.bal+=fl();L.dn+=fl();L.dw++;T.push([L.tr.t,now(),L.tr.d,L.tr.e,L.tr.pl]);L.tr=null;L.why=L.auto?'Menunggu dot baru':'EA OFF: tiada trade baru'}if(!L.auto)L.why='EA OFF: tiada trade baru';cmd=null;msg=kind==='close'?'Semua trade dah ditutup.':'';all()},1500);return}
- try{await api('cmd','PUT',cmd);wait=Date.now()+45000}catch(e){cmd=null;msg='Arahan tak sampai. Cuba lagi.';control()}
+ try{await api('cmd','PUT',cmd);wait=Date.now()+45000;nextAt=Date.now()+2500}catch(e){cmd=null;msg='Arahan tak sampai. Cuba lagi.';control()}
 }
 $('auto').onclick=()=>send('auto',!L.auto);$('close').onclick=()=>send('close');
 $('rng').onclick=e=>{const b=e.target.closest('button');if(b){R=+b.dataset.r;show=6;all()}};$('more').onclick=()=>{show+=20;cards()};
-const ro=new ResizeObserver(draw);ro.observe($('c1'));
+const ro=new ResizeObserver(draw);ro.observe($('c0'));ro.observe($('c1'));
 
 /* ---- data contoh ---- */
 if(DEMO){
@@ -138,12 +138,14 @@ if(DEMO){
 /* ---- Firebase melalui REST ---- */
 const AUTH=C.auth||'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword',TOK=C.token||'https://securetoken.googleapis.com/v1/token',KEY='wg-refresh';
 let tok='',end=0,hv=null,busy=false,box='';const store={get(){try{return localStorage.getItem(KEY)}catch{return null}},set(v){try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch{}}};let ref=store.get();
+// permintaan yang tergantung dihentikan selepas 12 saat supaya kemas kini tidak terhenti
+async function get(url,o={}){const a=new AbortController(),t=setTimeout(()=>a.abort(),12000);try{return await fetch(url,{...o,signal:a.signal,cache:'no-store'})}finally{clearTimeout(t)}}
 async function fresh(){
- if(tok&&Date.now()<end)return;const r=await fetch(TOK+'?key='+encodeURIComponent(C.key),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(ref)});
+ if(tok&&Date.now()<end)return;const r=await get(TOK+'?key='+encodeURIComponent(C.key),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(ref)});
  if(r.status===400||r.status===401||r.status===403){logout();throw Error('login')}if(!r.ok)throw Error('net');const j=await r.json();tok=j.id_token;ref=j.refresh_token;store.set(ref);end=Date.now()+3e6;
 }
 async function call(path,method='GET',body){
- await fresh();const r=await fetch(`${C.url.replace(/\/+$/,'')}/waddey${path}auth=${encodeURIComponent(tok)}`,{method,body:body?JSON.stringify(body):undefined});if(r.status===401){tok='';throw Error('auth')}if(!r.ok)throw Error('net');return r.json();
+ await fresh();const r=await get(`${C.url.replace(/\/+$/,'')}/waddey${path}auth=${encodeURIComponent(tok)}`,{method,body:body?JSON.stringify(body):undefined});if(r.status===401){tok='';throw Error('auth')}if(!r.ok)throw Error('net');return r.json();
 }
 // data EA berada dalam /waddey/<kunci EA>/. Kalau ada lebih daripada satu kunci, guna yang paling baru
 async function find(){
@@ -154,21 +156,22 @@ async function api(node,method,body){
  if(!box)await find();if(!box)return null;return call(`/${encodeURIComponent(box)}/${node}.json?`,method,body);
 }
 function logout(){ref=null;tok='';box='';store.set(null);L=null;hv=null;cmd=null;document.querySelectorAll('.view').forEach(e=>e.hidden=true);$('out').hidden=$('warn').hidden=true;$('login').hidden=false;$('st').textContent='Belum log masuk'}
-async function poll(){
- if(busy||!ref||document.hidden)return;busy=true;
+let nextAt=0;
+async function poll(now){
+ if(busy||!ref||document.hidden||(now!==true&&Date.now()<nextAt))return;busy=true;
  try{
   const l=await api('live');if(!l){box='';$('st').textContent='Menunggu data pertama dari EA'}else{
    if(l.hv!==hv){const h=await api('hist');if(h){T=(h.t||[]);if(h.hv===l.hv)hv=l.hv}}
    L=l;netErr=false;if(cmd&&L.ack===cmd.id){msg=cmd.k==='close'?'EA dah terima arahan tutup.':'';cmd=null}
-   else if(cmd&&Date.now()>wait){cmd=null;msg='PC tak jawab. Arahan dibatalkan.';api('cmd','DELETE').catch(()=>{})}
+   else if(cmd&&Date.now()>wait){const dead=cmd.id;cmd=null;msg='PC tak jawab. Arahan dibatalkan.';const id=dead;api('cmd').then(c=>{if(c?.id===id)return api('cmd','DELETE')}).catch(()=>{})}
    if(!L.tr&&msg.startsWith('EA dah'))msg='Semua trade dah ditutup.';all()}
  }catch(e){if(e.message!=='login'&&L){netErr=true;status()}else if(!L&&ref)$('st').textContent='Tak dapat sambung, cuba lagi'}
- busy=false;
+ busy=false;nextAt=Date.now()+(!L||L.tr||cmd||netErr?4000:9000);   // jimat data bila tiada trade
 }
 if(!DEMO){
- $('login').onsubmit=async e=>{e.preventDefault();$('le').textContent='';try{const r=await fetch(AUTH+'?key='+encodeURIComponent(C.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value,returnSecureToken:true})}),j=await r.json();
-  if(!r.ok){$('le').textContent=/TOO_MANY/.test(j.error?.message)?'Terlalu banyak cubaan. Tunggu sekejap.':'Email atau kata laluan salah.';return}tok=j.idToken;ref=j.refreshToken;end=Date.now()+3e6;store.set(ref);$('pw').value='';$('login').hidden=true;$('out').hidden=false;$('st').textContent='Menyambung';poll()}catch{$('le').textContent='Tiada sambungan internet.'}};
- $('out').onclick=logout;if(ref)$('out').hidden=false;else logout();poll();setInterval(poll,4000);setInterval(()=>{if(L)status()},1000);document.addEventListener('visibilitychange',poll);
+ $('login').onsubmit=async e=>{e.preventDefault();$('le').textContent='';try{const r=await get(AUTH+'?key='+encodeURIComponent(C.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value,returnSecureToken:true})}),j=await r.json();
+  if(!r.ok){$('le').textContent=/TOO_MANY/.test(j.error?.message)?'Terlalu banyak cubaan. Tunggu sekejap.':'Email atau kata laluan salah.';return}tok=j.idToken;ref=j.refreshToken;end=Date.now()+3e6;store.set(ref);$('pw').value='';$('login').hidden=true;$('out').hidden=false;$('st').textContent='Menyambung';poll(true)}catch{$('le').textContent='Tiada sambungan internet.'}};
+ $('out').onclick=logout;if(ref)$('out').hidden=false;else logout();poll(true);setInterval(()=>{if(L)status();poll()},1000);document.addEventListener('visibilitychange',()=>poll(true));addEventListener('online',()=>poll(true));addEventListener('pageshow',()=>poll(true));
 }
 
 /* ---- skrin pembuka ---- */
