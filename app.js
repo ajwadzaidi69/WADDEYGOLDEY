@@ -137,19 +137,27 @@ if(DEMO){
 
 /* ---- Firebase melalui REST ---- */
 const AUTH=C.auth||'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword',TOK=C.token||'https://securetoken.googleapis.com/v1/token',KEY='wg-refresh';
-let tok='',end=0,hv=null,busy=false;const store={get(){try{return localStorage.getItem(KEY)}catch{return null}},set(v){try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch{}}};let ref=store.get();
+let tok='',end=0,hv=null,busy=false,box='';const store={get(){try{return localStorage.getItem(KEY)}catch{return null}},set(v){try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch{}}};let ref=store.get();
 async function fresh(){
  if(tok&&Date.now()<end)return;const r=await fetch(TOK+'?key='+encodeURIComponent(C.key),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(ref)});
  if(r.status===400||r.status===401||r.status===403){logout();throw Error('login')}if(!r.ok)throw Error('net');const j=await r.json();tok=j.id_token;ref=j.refresh_token;store.set(ref);end=Date.now()+3e6;
 }
-async function api(node,method='GET',body){
- await fresh();const r=await fetch(`${C.url.replace(/\/+$/,'')}/waddey/${node}.json?auth=${encodeURIComponent(tok)}`,{method,body:body?JSON.stringify(body):undefined});if(r.status===401){tok='';throw Error('auth')}if(!r.ok)throw Error('net');return r.json();
+async function call(path,method='GET',body){
+ await fresh();const r=await fetch(`${C.url.replace(/\/+$/,'')}/waddey${path}auth=${encodeURIComponent(tok)}`,{method,body:body?JSON.stringify(body):undefined});if(r.status===401){tok='';throw Error('auth')}if(!r.ok)throw Error('net');return r.json();
 }
-function logout(){ref=null;tok='';store.set(null);L=null;hv=null;cmd=null;document.querySelectorAll('.view').forEach(e=>e.hidden=true);$('out').hidden=$('warn').hidden=true;$('login').hidden=false;$('st').textContent='Belum log masuk'}
+// data EA berada dalam /waddey/<kunci EA>/. Kalau ada lebih daripada satu kunci, guna yang paling baru
+async function find(){
+ const ks=Object.keys(await call('.json?shallow=true&')||{});let best=0;
+ for(const k of ks){const t=ks.length>1?+await call(`/${encodeURIComponent(k)}/live/ts.json?`)||0:1;if(t>best){best=t;box=k}}
+}
+async function api(node,method,body){
+ if(!box)await find();if(!box)return null;return call(`/${encodeURIComponent(box)}/${node}.json?`,method,body);
+}
+function logout(){ref=null;tok='';box='';store.set(null);L=null;hv=null;cmd=null;document.querySelectorAll('.view').forEach(e=>e.hidden=true);$('out').hidden=$('warn').hidden=true;$('login').hidden=false;$('st').textContent='Belum log masuk'}
 async function poll(){
  if(busy||!ref||document.hidden)return;busy=true;
  try{
-  const l=await api('live');if(!l){$('st').textContent='Menunggu data pertama dari EA'}else{
+  const l=await api('live');if(!l){box='';$('st').textContent='Menunggu data pertama dari EA'}else{
    if(l.hv!==hv){const h=await api('hist');if(h){T=(h.t||[]);if(h.hv===l.hv)hv=l.hv}}
    L=l;netErr=false;if(cmd&&L.ack===cmd.id){msg=cmd.k==='close'?'EA dah terima arahan tutup.':'';cmd=null}
    else if(cmd&&Date.now()>wait){cmd=null;msg='PC tak jawab. Arahan dibatalkan.';api('cmd','DELETE').catch(()=>{})}

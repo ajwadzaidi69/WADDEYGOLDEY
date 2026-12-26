@@ -9,7 +9,7 @@ Nama menu Firebase atau GitHub mungkin berbeza sikit. Buat ikut turutan.
 3. Di tab **Users**, tekan **Add user**. Isi email dan kata laluan BARU khas untuk dashboard. Jangan guna kata laluan Gmail atau broker.
 4. Salin **User UID** pengguna tadi.
 5. Buka **Realtime Database**, tekan **Create Database**, pilih **Singapore**, dan mula dalam **locked mode**.
-6. Buka tab **Rules**, padam isi lama, tampal ini, ganti `UID_DEMO` dengan UID dari langkah 4, kemudian **Publish**:
+6. Buka tab **Rules**, padam isi lama, tampal ini, ganti `UID_DEMO` dengan UID dari langkah 4 dan `KUNCI_EA` dengan nilai `InpFbCode` dalam EA, kemudian **Publish**:
 
 ```json
 {
@@ -18,7 +18,8 @@ Nama menu Firebase atau GitHub mungkin berbeza sikit. Buat ikut turutan.
     ".write": false,
     "waddey": {
       ".read": "auth != null && auth.uid === 'UID_DEMO'",
-      ".write": "auth != null && auth.uid === 'UID_DEMO'"
+      ".write": "auth != null && auth.uid === 'UID_DEMO'",
+      "KUNCI_EA": { ".read": true, ".write": true }
     }
   }
 }
@@ -40,24 +41,17 @@ Web API Key memang boleh dilihat umum. Yang melindungi data ialah kata laluan da
 
 ## C. MT5 di PC (akaun demo dahulu)
 
-1. Buka `waddeyGoldeyM1.mq5` (v5.90) dalam MetaEditor dan tekan **F7**.
-2. Dalam MT5: **Tools > Options > Expert Advisors**, tandakan **Allow WebRequest for listed URL**, dan tambah dua alamat:
-   - `https://identitytoolkit.googleapis.com`
-   - alamat database dari langkah A7
-3. Pasang EA pada chart XAUUSD M1 dan isi bahagian **DASHBOARD HANDPHONE**:
-   - `InpDash` = true
-   - `InpFbUrl` = alamat database
-   - `InpFbKey` = Web API Key
-   - `InpFbEmail` dan `InpFbPass` = pengguna dashboard dari langkah A3
-4. Tengok tab **Experts**. Kalau berjaya, keluar "Dashboard: bersambung".
+1. Buka `waddeyGoldeyM1.mq5` dalam MetaEditor dan tekan **F7**.
+2. Dalam MT5: **Tools > Options > Expert Advisors**, tandakan **Allow WebRequest for listed URL**, dan tambah alamat database dari langkah A7.
+3. Pasang EA pada chart XAUUSD M1. Dalam bahagian **DASHBOARD HANDPHONE**, tukar `InpDash` kepada true. `InpFbUrl` dan `InpFbCode` sudah diisi.
+4. Tengok tab **Experts**. Kalau berjaya, keluar "Dashboard: bersambung, data sudah sampai ke Firebase".
 
-Jangan kongsi fail `.set` atau gambar tetapan EA, sebab kata laluan dashboard ada di situ.
+`InpFbCode` ialah rahsia: sesiapa yang ada kunci itu boleh membaca data dan mengawal ON/OFF. Jangan kongsi fail EA atau gambar tetapannya, dan jangan masukkan kunci itu ke GitHub.
 
 ## Kalau tak jadi
 
 | Mesej | Maksud |
 |---|---|
-| ralat 4014 | Alamat belum dibenarkan (langkah C2) |
-| kod 400 semasa log masuk | API key, email atau kata laluan salah, atau Email/Password belum dihidupkan |
-| kod 401 | UID dalam Rules salah (langkah A6) |
+| ralat 4014 | Alamat database belum dibenarkan (langkah C2) |
+| HTTP 401 | Kunci dalam Rules tak sama dengan `InpFbCode` (langkah A6) |
 | "Menunggu data pertama dari EA" | Dashboard betul, EA belum menghantar |
