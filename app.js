@@ -3,7 +3,8 @@ const $=i=>document.getElementById(i),C=window.DASH||{},DEMO=!C.url||!C.key,DAY=
 const HAD=2067;        // paras amaran susut (USC) pada 8 x 0.01 lot, iaitu 0.80 setiap pip
 const SPR=3.5;         // purata spread yang dianggap tinggi (pip)
 const PUTUS=90;        // EA dikira terputus selepas sekian saat tanpa data
-let L=null,T=[],R=1,show=6,S='on',cmd=null,msg='',netErr=false;
+const PG=15;           // baris sejarah setiap kali
+let L=null,T=[],R=1,show=PG,S='on',cmd=null,msg='',netErr=false;
 
 /* ---- format ---- */
 const f=(v,n=2)=>(+v||0).toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n}),s=v=>(v>0?'+':v<0?'\u2212':'')+f(Math.abs(v)),k=v=>v>0?'up':v<0?'dn':'';
@@ -126,7 +127,11 @@ async function send(kind,v){
  try{await api('cmd','PUT',cmd);wait=Date.now()+45000;nextAt=Date.now()+2500}catch(e){cmd=null;msg='Arahan tak sampai. Cuba lagi.';control()}
 }
 $('auto').onclick=()=>send('auto',!L.auto);$('close').onclick=()=>send('close');
-$('rng').onclick=e=>{const b=e.target.closest('button');if(b){R=+b.dataset.r;show=6;all()}};$('more').onclick=()=>{show+=20;cards()};
+$('rng').onclick=e=>{const b=e.target.closest('button');if(b){R=+b.dataset.r;show=PG;all()}};$('more').onclick=()=>{show+=20;cards()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('app').dataset.tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));scrollTo(0,0);draw()};
+const fold=o=>{$('app').dataset.cal=o?1:0;$('calb').setAttribute('aria-expanded',!!o)};
+{let v=null;try{v=localStorage.getItem('wg-cal')}catch{}fold(v===null?innerWidth>=700:v==='1')}   // handphone: asal berlipat
+$('calb').onclick=()=>{const o=$('app').dataset.cal!=='1';fold(o);try{localStorage.setItem('wg-cal',o?1:0)}catch{}};
 const ro=new ResizeObserver(draw);ro.observe($('c0'));ro.observe($('c1'));
 
 /* ---- data contoh ---- */
