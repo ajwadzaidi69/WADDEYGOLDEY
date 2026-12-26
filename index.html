@@ -39,6 +39,7 @@ svg{display:block;width:100%;touch-action:pan-y;overflow:visible}svg text{font:1
 .sw{display:flex;align-items:center;justify-content:space-between;gap:14px}
 #auto{flex:none;width:76px;height:44px;border-radius:22px;background:#2a3348;position:relative;padding:0}#auto::after{content:"";position:absolute;top:5px;left:5px;width:34px;height:34px;border-radius:50%;background:#c6cfdf}
 #auto[aria-checked=true]{background:#2f7fe0}#auto[aria-checked=true]::after{left:37px;background:#fff}
+#ord{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}#ord[hidden]{display:none}#ord button{min-height:50px;font-size:15px;font-weight:600;color:#e3eeff;background:#1f4f8f}#ord button+button{background:#6d2231;color:#ffe3e7}
 #close{width:100%;margin-top:14px;min-height:50px;background:#6d2231;color:#ffe3e7;font-size:15px;font-weight:600}
 .why{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
 ol{list-style:none;margin:6px 0 0;padding:0}li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}li:first-child{border:0}
@@ -74,7 +75,7 @@ main[data-cal="0"]{grid-template:"head head head" auto "price price open" auto "
 <div class="live view" id="a-price" hidden><small id="pv" hidden>Pratonton dengan data contoh</small><div class="px"><b id="px" role="img"></b><span id="pd"></span></div><p class="dim" id="ps"></p></div>
 <section class="live view" id="a-chart" hidden><p class="tip" id="t0" style="margin-top:0"></p><svg id="c0" tabindex="0" role="img" aria-label="Chart M1 satu jam terakhir"></svg><div class="key"><span><i style="background:#7ec8e3"></i>MA laju</span><span><i style="background:#ff2a50"></i>MA perlahan</span><span><i style="background:#70b6ff;width:9px;height:9px;border-radius:50%"></i>Dot BUY</span><span><i style="background:#f08092;width:9px;height:9px;border-radius:50%"></i>Dot SELL</span></div></section>
 <section class="live view" id="a-open" hidden><div class="row" id="gh"></div><svg id="gauge" viewBox="0 0 340 196" role="img" aria-label="Meter trade"></svg><div id="open"></div></section>
-<section class="view" id="a-sw" hidden><div class="sw"><div><h2 id="ah"></h2><p class="dim" id="as" aria-live="polite"></p></div><button id="auto" role="switch" aria-labelledby="ah"></button></div><button id="close">TUTUP SEMUA</button><p class="dim" id="cs" aria-live="polite"></p></section>
+<section class="view" id="a-sw" hidden><div class="sw"><div><h2 id="ah"></h2><p class="dim" id="as" aria-live="polite"></p></div><button id="auto" role="switch" aria-labelledby="ah"></button></div><div id="ord" hidden><button id="buy"></button><button id="sell"></button></div><button id="close">TUTUP SEMUA</button><p class="dim" id="cs" aria-live="polite"></p></section>
 <div class="seg wide view" id="rng" role="group" aria-label="Tempoh" hidden><button data-r="1">Hari ini</button><button data-r="7">7 hari</button><button data-r="30">30 hari</button></div>
 <section class="view" id="a-net" hidden><p class="dim" id="hl"></p><div class="big" id="hv" style="font-size:34px"></div><p class="dim" id="hs"></p></section>
 <section class="live view rows" id="a-risk" hidden><h2 style="margin-bottom:10px">Risiko</h2><div id="risk"></div></section>

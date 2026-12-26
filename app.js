@@ -28,7 +28,10 @@ function control(){
  $('ah').textContent=cmd?.k==='auto'?(cmd.v?'Menghidupkan EA':'Mematikan EA'):L.auto?'EA ON':'EA OFF';
  $('as').textContent=dead?'Tak boleh ditukar sekarang':cmd?.k==='auto'?'Menunggu PC sahkan':L.auto?'EA buka trade bila ada dot':L.tr?'Tiada trade baru. Trade berjalan tetap diurus sampai tutup':'Tiada trade baru dibuka';
  const c=$('close'),z=cmd?.k==='close'||L.tr?.c;c.hidden=!L.tr;c.disabled=dead||!!cmd||!!L.tr?.c;c.textContent=z?'MENUTUP...':'TUTUP SEMUA';
- $('cs').textContent=msg;$('cs').style.marginTop=msg?'10px':0;
+ // BUY/SELL dan TUTUP SEMUA bertukar tempat: kunci sekejap supaya jari tidak tertekan butang yang baru muncul
+ const has=!!L.tr;if(had!==null&&had!==has){hold=Date.now()+2000;setTimeout(()=>{if(L)control()},2050)}had=has;const h=Date.now()<hold,od=cmd?.k==='buy'||cmd?.k==='sell';
+ if(h)c.disabled=true;$('ord').hidden=has||!L.ord;for(const k of['buy','sell']){const x=$(k);x.disabled=dead||!!cmd||h||L.mkt===false;x.textContent=cmd?.k===k?'MEMBUKA...':`${k.toUpperCase()} x${L.ord}`}
+ if(od&&!msg)$('cs').textContent='Menunggu EA buka trade';else $('cs').textContent=msg||(L.ord&&!has&&L.mkt===false?'BUY dan SELL boleh ditekan bila pasaran buka.':'');$('cs').style.marginTop=$('cs').textContent?'10px':0;
 }
 function cards(){
  const cur=esc(L.cur),pip=+L.pip||.1,o=L.tr,c=L.c||[],h=c.length?L.px-c[0][1]:0;
@@ -120,13 +123,14 @@ $('cal').onclick=e=>{const b=e.target.closest('button[data-i]');if(b){pick=+b.da
 const draw=()=>{if(L){candles();equity()}},all=()=>{document.querySelectorAll('.view').forEach(e=>e.hidden=false);cards();calendar();status();draw()};
 
 /* ---- arahan ke EA ---- */
-let wait=0;
+let wait=0,had=null,hold=0;
+const reply=k=>{const r=L.res||'';if(k==='close')return'EA dah terima arahan tutup.';if(k==='auto')return'';if(r.startsWith('TOLAK'))return'Trade tidak dibuka: '+r.slice(7)+'.';return L.tr?`${k.toUpperCase()} x${L.tr.n} dah dibuka.`:'EA dah hantar, tapi trade belum terbuka. Semak MT5.'};
 async function send(kind,v){
  if(cmd||off()||netErr)return;msg='';cmd={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),k:kind,v};control();
- if(DEMO){setTimeout(()=>{if(kind==='auto')L.auto=v;else{L.bal+=fl();L.dn+=fl();L.dw++;T.push([L.tr.t,now(),L.tr.d,L.tr.e,L.tr.pl]);L.tr=null;L.why=L.auto?'Menunggu dot baru':'EA OFF: tiada trade baru'}if(!L.auto)L.why='EA OFF: tiada trade baru';cmd=null;msg=kind==='close'?'Semua trade dah ditutup.':'';all()},1500);return}
- try{await api('cmd','PUT',cmd);wait=Date.now()+45000;nextAt=Date.now()+2500}catch(e){cmd=null;msg='Arahan tak sampai. Cuba lagi.';control()}
+ if(DEMO){setTimeout(()=>{if(kind==='auto')L.auto=v;else if(kind!=='close'){const d=kind==='buy'?1:-1,e=d>0?L.ask||L.px:L.px;L.tr={t:now(),d,n:L.ord,lot:.08,e,s:0,g:e+d*50*L.pip,pl:0,c:false};L.res=''}else{L.bal+=fl();L.dn+=fl();L.dw++;T.push([L.tr.t,now(),L.tr.d,L.tr.e,L.tr.pl]);L.tr=null;L.why=L.auto?'Menunggu dot baru':'EA OFF: tiada trade baru'}if(!L.auto)L.why='EA OFF: tiada trade baru';cmd=null;msg=kind==='close'?'Semua trade dah ditutup.':reply(kind);all()},1500);return}
+ try{await api('cmd','PUT',cmd);wait=Date.now()+45000;nextAt=Date.now()+2500}catch(e){if(kind==='buy'||kind==='sell'){wait=Date.now()+45000;nextAt=Date.now()+2500;return}cmd=null;msg='Arahan tak sampai. Cuba lagi.';control()}   // BUY/SELL: mungkin sudah sampai, jadi tunggu jawapan EA
 }
-$('auto').onclick=()=>send('auto',!L.auto);$('close').onclick=()=>send('close');
+$('auto').onclick=()=>send('auto',!L.auto);$('close').onclick=()=>send('close');for(const k of['buy','sell'])$(k).onclick=()=>{if(!L.tr&&L.mkt!==false&&Date.now()>=hold)send(k)};
 $('rng').onclick=e=>{const b=e.target.closest('button');if(b){R=+b.dataset.r;show=PG;all()}};$('more').onclick=()=>{show+=20;cards()};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('app').dataset.tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));scrollTo(0,0);draw()};
 const fold=o=>{$('app').dataset.cal=o?1:0;$('calb').setAttribute('aria-expanded',!!o)};
@@ -136,7 +140,7 @@ const ro=new ResizeObserver(draw);ro.observe($('c0'));ro.observe($('c1'));
 
 /* ---- data contoh ---- */
 if(DEMO){
- const set=x=>{S=x;const z=JSON.parse(JSON.stringify(window.SAMPLE));L=z.live;T=z.hist.t;cmd=null;msg='';if(S==='no'){L.tr=null;L.why='SELL ditahan: harga dalam zone demand'}all();document.querySelectorAll('#dm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S))};
+ const set=x=>{S=x;const z=JSON.parse(JSON.stringify(window.SAMPLE));L=z.live;L.ord=8;L.pip=L.pip||.1;had=null;T=z.hist.t;cmd=null;msg='';if(S==='no'){L.tr=null;L.why='SELL ditahan: harga dalam zone demand'}all();document.querySelectorAll('#dm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S))};
  $('demo').hidden=$('pv').hidden=false;$('dm').onclick=e=>{const b=e.target.closest('button');if(b){set(b.dataset.s);scrollTo({top:0})}};set('on');setInterval(()=>{demoSec=demoSec>=5?1:demoSec+1;if(demoSec===1&&S!=='off'&&!cmd&&!document.hidden){const c=L.c[L.c.length-1],d=[-.42,.31,-.66,.87,-.25,-.93,.58,.74,-.37,.49,-.8,.44][tk++%12];L.px=+(L.px+d).toFixed(2);L.ask=+(L.ask+d).toFixed(2);c[4]=L.px;c[2]=Math.max(c[2],L.px);c[3]=Math.min(c[3],L.px);if(L.tr)L.tr.pl=+(pips()*L.pm).toFixed(2);all()}else status()},1000);
 }
 
@@ -167,9 +171,9 @@ async function poll(now){
  try{
   const l=await api('live');if(!l){box='';$('st').textContent='Menunggu data pertama dari EA'}else{
    if(l.hv!==hv){const h=await api('hist');if(h){T=(h.t||[]);if(h.hv===l.hv)hv=l.hv}}
-   L=l;netErr=false;if(cmd&&L.ack===cmd.id){msg=cmd.k==='close'?'EA dah terima arahan tutup.':'';cmd=null}
-   else if(cmd&&Date.now()>wait){const dead=cmd.id;cmd=null;msg='PC tak jawab. Arahan dibatalkan.';const id=dead;api('cmd').then(c=>{if(c?.id===id)return api('cmd','DELETE')}).catch(()=>{})}
-   if(!L.tr&&msg.startsWith('EA dah'))msg='Semua trade dah ditutup.';all()}
+   L=l;netErr=false;if(cmd&&L.ack===cmd.id){msg=reply(cmd.k);cmd=null}
+   else if(cmd&&Date.now()>wait){const dead=cmd;cmd=null;msg=dead.k==='buy'||dead.k==='sell'?'PC tak jawab. Semak trade di MT5 sebelum tekan lagi.':'PC tak jawab. Arahan dibatalkan.';const id=dead.id;api('cmd').then(c=>{if(c?.id===id)return api('cmd','DELETE')}).catch(()=>{})}
+   if(!L.tr&&msg.startsWith('EA dah terima'))msg='Semua trade dah ditutup.';if(!L.tr&&/^(BUY|SELL)/.test(msg)||L.tr&&/^(Semua|Trade tidak|EA dah hantar|PC tak)/.test(msg))msg='';all()}
  }catch(e){if(e.message!=='login'&&L){netErr=true;status()}else if(!L&&ref)$('st').textContent='Tak dapat sambung, cuba lagi'}
  busy=false;nextAt=Date.now()+(!L||L.tr||cmd||netErr?4000:9000);   // jimat data bila tiada trade
 }
