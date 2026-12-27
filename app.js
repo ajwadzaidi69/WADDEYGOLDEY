@@ -1,7 +1,7 @@
 {
 const $=i=>document.getElementById(i),C=window.DASH||{},DEMO=!C.url||!C.key,DAY=86400;
-const HAD=2067;        // paras amaran susut (USC) pada 8 x 0.01 lot, iaitu 0.80 setiap pip
-const SPR=3.5;         // purata spread yang dianggap tinggi (pip)
+const HAD=2433;        // paras amaran susut (USC): susut terbesar DOT2 2025-2026 pada 8 x 0.01 lot, iaitu 0.80 setiap pip
+const SPR=5;           // purata spread yang dianggap tinggi (pip): biasa 3.8 hingga 4.3, EA tolak entry atas 6
 const PUTUS=90;        // EA dikira terputus selepas sekian saat tanpa data
 const PG=15;           // baris sejarah setiap kali
 let L=null,T=[],R=1,show=PG,S='on',cmd=null,msg='',netErr=false;
