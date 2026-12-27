@@ -39,8 +39,9 @@ function cards(){
  price();gauge();
  const q=o?pips():h/pip;$('pd').textContent=o?pp(q)+' dari entry':pp(q)+' sejam ini';$('pd').className=k(q);
  $('ps').textContent=(L.mkt===false?'Pasaran tutup. ':'')+`XAUUSD, spread ${f(L.spr,1)} pip`;
- const ar=v=>v>0?'<b class="up">Naik</b>':v<0?'<b class="dn">Turun</b>':'<b>-</b>',dot=L.dot||[0,0];
- const info=`<div class="row"><span class="dim">Arah M1</span>${ar(L.m1)}</div><div class="row"><span class="dim">Arah M5</span>${ar(L.m5)}</div><div class="row"><span class="dim">Dot terakhir</span><b class="${k(dot[1])}">${dot[1]>0?'BUY':dot[1]<0?'SELL':'-'}${dot[0]?', '+hm(+dot[0]):''}</b></div>`;
+ const dot=L.dot||[0,0],need=L.tf===false?2:3,V=[+dot[1],+L.m1,need>2?+L.m5:0],sum=V[0]+V[1]+V[2],dir=Math.sign(sum),sd=v=>v>0?'BUY':v<0?'SELL':'-',nm=['Dot','M1','M5'].slice(0,need),no=nm.filter((_,i)=>!dir||V[i]!==dir);
+ // lampu syarat entry: arah majoriti menyala, yang lawan arah itu yang menahan entry
+ const info=`<div class="row"><span class="dim">Syarat entry</span><b class="${no.length?'':'ok'}">${dir?`${need-no.length}/${need} ${sd(dir)}${no.length?', tunggu '+no.join(' + '):', masuk pada dot baru'}`:'Belum searah'}</b></div><div class="lamps">${nm.map((n,i)=>`<span class="${dir&&V[i]===dir?'on':V[i]?'no':''}"><i></i>${n} ${sd(V[i])}</span>`).join('')}</div><div class="row"><span class="dim">Dot terakhir</span><b>${dot[0]?sd(dot[1])+', '+hm(+dot[0]):'-'}</b></div>`;
  const X2=L.tx,tx=X2?`<div class="row"><span class="dim">Trend ${X2.d>0?'BUY':'SELL'} x${+X2.n} @ ${f(X2.e,L.dg)}</span><b class="${k(+X2.pl)}">${s(+X2.pl)}</b></div>`:'';
  $('open').innerHTML=o?`<div class="rows" style="margin-top:12px"><div class="row"><span class="dim">Entry</span><b>${f(o.e,L.dg)}</b></div><div class="row"><span class="dim">Stop untung</span><b>${+o.s?f(o.s,L.dg)+', kunci '+pp((o.s-o.e)*o.d/pip):+o.g?'Mula di '+f(o.g,L.dg):'Belum ada'}</b></div>${tx}${info}</div>`
   :`<h2>${X2?'Layer trend sedang berjalan':'Tiada trade'}</h2><div class="rows" style="margin-top:8px">${tx}${info}</div><div class="why"><small>Kenapa EA belum entry?</small><p>${esc(L.why)}</p></div>`;
@@ -171,8 +172,9 @@ let nextAt=0;
 async function poll(now){
  if(busy||!ref||document.hidden||(now!==true&&Date.now()<nextAt))return;busy=true;
  try{
-  const l=await api('live');if(!l){box='';$('st').textContent='Menunggu data pertama dari EA'}else{
-   if(l.hv!==hv){const h=await api('hist');if(h){T=(h.t||[]);if(h.hv===l.hv)hv=l.hv}}
+  const l=await api('live');if(!ref){busy=false;return}   // sudah log keluar semasa menunggu: jangan papar data
+  if(!l){box='';$('st').textContent='Menunggu data pertama dari EA'}else{
+   if(l.hv!==hv){const h=await api('hist');if(!ref){busy=false;return}if(h){T=(h.t||[]);if(h.hv===l.hv)hv=l.hv}}
    L=l;netErr=false;if(cmd&&L.ack===cmd.id){msg=reply(cmd.k);cmd=null}
    else if(cmd&&Date.now()>wait){const dead=cmd;cmd=null;msg=dead.k==='buy'||dead.k==='sell'?'PC tak jawab. Semak trade di MT5 sebelum tekan lagi.':'PC tak jawab. Arahan dibatalkan.';const id=dead.id;api('cmd').then(c=>{if(c?.id===id)return api('cmd','DELETE')}).catch(()=>{})}
    if(!L.tr&&!L.tx&&msg.startsWith('EA dah terima'))msg='Semua trade dah ditutup.';if(!L.tr&&/^(BUY|SELL)/.test(msg)||(L.tr||L.tx)&&/^(Semua|Trade tidak|EA dah hantar|PC tak)/.test(msg))msg='';all()}
