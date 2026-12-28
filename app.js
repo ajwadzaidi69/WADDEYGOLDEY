@@ -138,20 +138,24 @@ function letAll(){
   o.win=o.v!==null?Math.sign(x[4]-o.v):Math.abs(d)<=(m[2]-m[3])/2?0:-Math.sign(d);out[id]=o;if(z){keep[id]=o;ch=true}});
  if(ch&&!DEMO)mem('wg-let',keep);return out}
 const letTxt=o=>{const a=o.v!==null?s(o.v)+' '+esc(L.cur):pp(o.q);return o.t?`Kalau dibiarkan: ${a}, tutup ${hm(o.t)} (${WHY[o.w].replace('#',o.w===3?500:/gagal tembus (\d+)/i.exec(L.set||'')?.[1]||'')})`:`Kalau dibiarkan, setakat ini: ${a}`};
-// RSI(8) M5 dikira dari candle M1 (cara Wilder, sama seperti MT5). Nilai disimpan pada candle M1 terakhir setiap candle M5
+// panel macam chart phone: hijau = harga tutup M5, merah = MA 11 M5, dikira dari candle M1. RSI(8) cara Wilder, sama seperti MT5
 function rsi5(){
  const b=[];M.forEach((x,i)=>{const k=Math.floor(x[0][0]/300);if(b.length&&b[b.length-1].k===k){b[b.length-1].c=x[0][4];b[b.length-1].j=i}else b.push({k,c:x[0][4],i,j:i})});
- let u=0,d=0;b.forEach((x,n)=>{if(!n)return;const v=x.c-b[n-1].c,a=Math.max(v,0),z=Math.max(-v,0);if(n<=8){u+=a/8;d+=z/8}else{u=(u*7+a)/8;d=(d*7+z)/8}if(n>=40)x.v=u+d?100*u/(u+d):50});return b}
+ let u=0,d=0,m=0;b.forEach((x,n)=>{m+=x.c;if(n>=11)m-=b[n-11].c;if(n>=10)x.m=m/11;if(!n)return;const v=x.c-b[n-1].c,a=Math.max(v,0),z=Math.max(-v,0);if(n<=8){u+=a/8;d+=z/8}else{u=(u*7+a)/8;d=(d*7+z)/8}if(n>=40)x.v=u+d?100*u/(u+d):50});return b}
 function near(){const Z=L.z||[],pip=+L.pip||.1,px=+L.px,inn=Z.find(z=>px<=z[1]&&px>=z[2]);if(!Z.length)return'';
  const up=Z.filter(z=>z[3]<0&&z[2]>px).map(z=>z[2]-px),dn=Z.filter(z=>z[3]>0&&z[1]<px).map(z=>px-z[1]),a=[];
  if(inn)a.push('Harga dalam zone '+(inn[3]>0?'BUY':'SELL'));if(up.length)a.push('Zone SELL '+f(Math.min(...up)/pip,0)+' pip di atas');if(dn.length)a.push('Zone BUY '+f(Math.min(...dn)/pip,0)+' pip di bawah');return a.join(', ')}
+const GH=50;   // bilangan candle M5 dalam panel, tidak ikut zoom chart atas
 function rsiPaint(X,from0,n,W,r){
- const g=$('r0'),H=g.clientHeight,b=rsi5().filter(x=>x.v!==undefined),Y=v=>4+(100-v)/100*(H-8),q=b[b.length-1];g.style.display=$('rt').style.display=q?'':'none';if(!q)return;g.replaceChildren();
- g.append(E('rect',{x:0,y:4,width:W-r,height:H-8,fill:'#0a0e17',rx:6}));[80,20].forEach(v=>g.append(E('line',{x1:0,x2:W-r,y1:Y(v),y2:Y(v),stroke:'#4a5876','stroke-dasharray':'4 4'}),E('text',{x:W,y:Y(v)+4,'text-anchor':'end'},v)));
- const a0=Math.max(0,from0),P=b.map(x=>[(x.i+x.j)/2-a0,x.v]);if(q)P[P.length-1][0]=q.j-a0;const pt=[];P.forEach((x,i)=>{const nx=P[i+1],pv=P[i-1];if((x[0]>=0&&x[0]<=n-1)||(nx&&x[0]<0&&nx[0]>=0)||(pv&&x[0]>n-1&&pv[0]<=n-1))pt.push(x)});
- const cut=E('clipPath',{id:'rc'});cut.append(E('rect',{x:0,y:0,width:W-r,height:H}));g.append(cut,E('path',{d:pt.map((x,i)=>(i?'L':'M')+X(x[0]).toFixed(1)+' '+Y(x[1]).toFixed(1)).join(''),fill:'none',stroke:'#c4b5fd','stroke-width':1.8,'stroke-linejoin':'round','clip-path':'url(#rc)'}));
- const h=E('line',{y1:4,y2:H-4,stroke:'#93a0b8','stroke-dasharray':'2 3',opacity:0});g.append(h);
- g._at=(i,on)=>{const x=on?b.find(z=>i+a0>=z.i&&i+a0<=z.j):q;h.setAttribute('opacity',on?1:0);if(on){h.setAttribute('x1',X(i));h.setAttribute('x2',X(i))}$('rt').innerHTML=`RSI(8) M5 <b>${x?f(x.v,1):'-'}</b>`+(x?x.v<=20?', terlampau rendah':x.v>=80?', terlampau tinggi':'':'')}}
+ const g=$('r0'),H=g.clientHeight,b=rsi5(),a0=Math.max(0,from0),hj=b.findIndex(x=>x.j>=a0+n-1),V=b.slice(Math.max(10,hj-GH+1),hj+1),ada=V.length>=20;g.style.display=$('rt').style.display=ada?'':'none';if(!ada){g._at=null;return}g.replaceChildren();
+ const all=V.flatMap(x=>[x.c,x.m]),lo=Math.min(...all),hi=Math.max(...all),K=v=>hi>lo?(v-lo)/(hi-lo)*100:50,B=H-20,Y=v=>6+(100-v)/100*(B-12),st=(W-r)/GH,x0=GH-V.length,Q=i=>st*(x0+i+.5);
+ g.append(E('rect',{x:0,y:0,width:W-r,height:B,fill:'#0a0e17',rx:6}));[80,20].forEach(v=>g.append(E('line',{x1:0,x2:W-r,y1:Y(v),y2:Y(v),stroke:'#4a5876','stroke-dasharray':'4 4'}),E('text',{x:W,y:Y(v)+4,'text-anchor':'end'},v)));
+ [0,Math.floor(V.length/2),V.length-1].forEach((k,i)=>g.append(E('text',{x:i===2?W-r-8:i?Q(k):Q(k)-st/2,y:H-3,'text-anchor':['start','middle','end'][i]},hm(V[k].k*300))));
+ [['m','#e8503f'],['c','#86bd45']].forEach(([q,col])=>g.append(E('path',{d:V.map((x,i)=>(i?'L':'M')+Q(i).toFixed(1)+' '+Y(K(x[q])).toFixed(1)).join(''),fill:'none',stroke:col,'stroke-width':2,'stroke-linejoin':'round'})));
+ const h=E('line',{y1:0,y2:B,stroke:'#93a0b8','stroke-dasharray':'2 3',opacity:0});g.append(h);
+ g._at=(i,on)=>{let e=on?V.findIndex(z=>i+a0>=z.i&&i+a0<=z.j):V.length-1;h.setAttribute('opacity',on&&e>=0?1:0);if(e<0)e=V.length-1;else if(on){h.setAttribute('x1',Q(e));h.setAttribute('x2',Q(e))}
+  const x=V[e],up=x.c>=x.m;let t=e;while(t>0&&(V[t-1].c>=V[t-1].m)===up)t--;const pos=K(x.c);
+  $('rt').innerHTML=`M5: <b class="gr">hijau</b> ${up?'atas':'bawah'} <b class="rd">merah</b>${t>0?' sejak '+hm(V[t].k*300):''}<br>Kedudukan <b>${f(pos,0)}</b>${pos<=20?' (dekat bawah)':pos>=80?' (dekat atas)':''}${x.v!==undefined?`, RSI(8) <b>${f(x.v,1)}</b>`:''}`}}
 function candles(){merge();paint()}
 function paint(){
  const g=$('c0'),W=g.clientWidth,H=g.clientHeight,r=62,b=22;if(!W||!M?.length)return;g.replaceChildren();const live=back<=0,from0=M.length-back-WIN,lead=Math.max(0,-from0),V=M.slice(Math.max(0,from0),Math.min(M.length,M.length-back)),c=V.map(x=>x[0]),n=c.length,st=(W-r)/WIN,w=Math.max(1,st*.62),o=live?L.tr:null,X=i=>st*(i+lead+.5),end=X(n-1)+st/2,dr=Math.max(1.6,Math.min(3.5,st*.75)),t0=c[0][0],t1=c[n-1][0]+60,at=t=>{let i=c.findIndex(x=>x[0]+60>t);return i<0?n-1:i};
