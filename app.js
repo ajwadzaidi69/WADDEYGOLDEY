@@ -41,7 +41,7 @@ function cards(){
  const cur=esc(L.cur),pip=+L.pip||.1,o=L.tr,c=L.c||[],h=c.length?L.px-c[0][1]:0;
  price();gauge();
  const q=o?pips():h/pip;$('pd').textContent=o?pp(q)+' dari entry':pp(q)+' sejam ini';$('pd').className=k(q);
- $('ps').textContent=(L.mkt===false?'Pasaran tutup. ':'')+`XAUUSD, spread ${f(L.spr,1)} pip`;
+ $('ps').textContent=(L.mkt===false?'Pasaran tutup. ':'')+`XAUUSD, spread ${f(L.spr,1)} pip`;$('zd').textContent=near();$('zd').hidden=!near();
  const dot=L.dot||[0,0],need=L.tf===false?2:3,V=[+dot[1],+L.m1,need>2?+L.m5:0],sum=V[0]+V[1]+V[2],dir=Math.sign(sum),sd=v=>v>0?'BUY':v<0?'SELL':'-',nm=['Dot','M1','M5'].slice(0,need),no=nm.filter((_,i)=>!dir||V[i]!==dir);
  // lampu syarat entry: arah majoriti menyala, yang lawan arah itu yang menahan entry
  const info=`<div class="row"><span class="dim">Syarat entry</span><b class="${no.length?'':'ok'}">${dir?`${need-no.length}/${need} ${sd(dir)}${no.length?', tunggu '+no.join(' + '):', '+esc(L.rd||'masuk pada dot baru')}`:'Belum searah'}</b></div><div class="lamps">${nm.map((n,i)=>`<span class="${dir&&V[i]===dir?'on':V[i]?'no':''}"><i></i>${n} ${sd(V[i])}</span>`).join('')}</div><div class="row"><span class="dim">Dot terakhir</span><b>${dot[0]?sd(dot[1])+', '+hm(+dot[0]):'-'}</b></div>`;
@@ -56,8 +56,8 @@ function cards(){
  $('risk').innerHTML=`<div class="row"><span class="dim">Susut dari puncak hari ini</span><b>${f(L.dd)} ${cur}</b></div>`+(+L.lp?`<div class="row"><span class="dim">Baki had rugi harian ${+L.lp}%</span><b>${f(L.left)} ${cur}</b></div><div class="bar"><i style="width:${part*100}%;${part<.4?'background:var(--dn)':''}"></i></div>`:'')
  +`<div class="row"><span class="dim">Susut terbesar 30 hari</span><b class="${bad?'dn':''}">${f(mx)} ${cur}</b></div><div class="row"><span class="dim">Paras amaran susut</span><b>${f(ref,0)} ${cur}</b></div><div class="row"><span class="dim">Purata spread, ${+L.sprN} entry</span><b class="${hi?'dn':''}">${+L.sprN?f(sp,1)+' pip':'Belum ada'}${hi?', tinggi':''}</b></div>`
  +(bad?`<p class="warn" style="margin-top:12px">Susut dah melepasi paras amaran. Pertimbangkan OFF dulu.</p>`:'');
- $('tc').textContent=A.length+' trade';const Z=A.slice().reverse();
- const m0=(merge(),M[0]?.[0][0]??1e12);$('list').innerHTML=Z.slice(0,show).map(x=>`<li${x[0]>=m0?` data-k="${key(x)}"`:''}><span class="tag ${x[2]<0?'s':''}">${x[2]>0?'BUY':'SELL'}</span><span>${dm(x[1])}, ${hm(x[1])}<br><small>${Math.max(1,Math.round((x[1]-x[0])/60))} minit @ ${f(x[3],L.dg)}${x[6]?', trend':''}${why(x)?'<br>'+why(x):''}</small>${x[0]>=m0?'<button class="go">Tengok di chart \u203a</button>':''}</span><b class="${k(x[4])}">${s(x[4])}</b></li>`).join('')||'<li style="display:block" class="dim no">Belum ada trade.</li>';
+ $('tc').textContent=A.length+' trade';seen();const Z=A.slice().reverse();
+ const m0=(merge(),M[0]?.[0][0]??1e12),LT=letAll(),sc=A.map(x=>LT[lk(x)]).filter(x=>x?.t);$('vs').hidden=!sc.length;$('vs').innerHTML=`Tutup sendiri lawan biar EA tutup: <b>waddey ${sc.filter(x=>x.win>0).length}, EA ${sc.filter(x=>x.win<0).length}</b>`;$('list').innerHTML=Z.slice(0,show).map(x=>`<li${x[0]>=m0?` data-k="${key(x)}"`:''}><span class="tag ${x[2]<0?'s':''}">${x[2]>0?'BUY':'SELL'}</span><span>${dm(x[1])}, ${hm(x[1])}<br><small>${Math.max(1,Math.round((x[1]-x[0])/60))} minit @ ${f(x[3],L.dg)}${x[6]?', trend':''}${why(x)?'<br>'+why(x):''}${LT[lk(x)]?'<br><span class="let">'+letTxt(LT[lk(x)])+'</span>':''}</small>${x[0]>=m0?'<button class="go">Tengok di chart \u203a</button>':''}</span><b class="${k(x[4])}">${s(x[4])}</b></li>`).join('')||'<li style="display:block" class="dim no">Belum ada trade.</li>';
  $('set').hidden=!L.set;$('set').textContent=L.set?`EA v${L.v}. ${L.set}.`:'';$('more').hidden=Z.length<=show;document.querySelectorAll('#rng button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===R));
 }
 
@@ -108,6 +108,50 @@ function zoom(w,x){
  const g=$('c0'),pw=g.clientWidth-62,now=back===home(),i=M.length-back-WIN+x/pw*WIN;w=Math.max(ZMIN,Math.min(ZMAX,Math.round(w)));if(w===WIN)return;
  WIN=w;back=now?home():lim(Math.round(M.length-(i-x/pw*w)-w));cur=-1;try{localStorage.setItem('wg-zoom',w)}catch{}paint();
 }
+// EA kalau dibiarkan: ulang peraturan tutup layer dot pada candle M1 tertutup selepas pengguna tutup sendiri.
+// Q = [[t,o,h,l,c],maLaju,maPerlahan]. Pulangkan {t, p (harga bid), w (sebab)} atau null jika belum tutup
+function letRun(Q,x,N,pip){
+ const d=x[2],z=[-1,1].map(()=>({lv:-1e9,b:-1e5,n:0,a:false,f:false})),K=60;let atr=0,al=null;
+ for(let i=0;i<Q.length-1;i++){const[t,,H,Lo,cl]=Q[i][0],pc=i?Q[i-1][0][4]:cl,tr=Math.max(H,pc)-Math.min(Lo,pc),nx=Q[i+1][0];
+  z.forEach((F,q)=>{const s=q?1:-1,h=s>0?H:-Lo,l=s>0?Lo:-H;F.f=false;if(i<200)return;
+   if(i-F.b>120){let at=0;F.lv=-1e9;for(let k=0;k<K;k++){const b=Q[i-K+k][0],v=s>0?b[2]:-b[3];if(v>F.lv){F.lv=v;at=k}}F.b=i-K+at;F.n=1;F.a=false;for(let k=at;k<K;k++){const b=Q[i-K+k][0];if(F.lv-(s>0?b[3]:-b[2])>=3*atr)F.a=true}}
+   if(h>F.lv+atr){F.lv=h;F.b=i;F.n=1;F.a=false}else if(F.a&&h>=F.lv-atr){F.n++;F.a=false;F.lv=Math.max(F.lv,h)}
+   if(!F.a&&F.lv-l>=3*atr){F.a=true;F.f=F.n>=N}});
+  atr=i<100?(atr*i+tr)/(i+1):atr+(tr-atr)/100;
+  const m=Q[i][1]===null||Q[i][2]===null?0:Math.sign(Q[i][1]-Q[i][2]);
+  if(nx[0]>x[0]-60){if(al===null)al=m!==-d;if(m===d)al=true}
+  if(t>=x[1]&&((d>0?Lo:H)-x[3])*d<=-500*pip)return{t,p:x[3]-d*500*pip,w:3};
+  if(nx[0]<=x[1])continue;
+  if(nx[0]-t>1800)return{t:t+60,p:cl,w:8};
+  if(N>0&&z[d>0?1:0].f&&m===d)return{t:nx[0],p:nx[1],w:2};
+  if(m===-d&&al!==false)return{t:nx[0],p:nx[1],w:1}}
+ return null}
+// ingat bilangan layer semasa trade terbuka, dan simpan hasil "kalau dibiarkan" kerana candle hanya ada 24 jam
+const mem=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k))||{};localStorage.setItem(k,JSON.stringify(v))}catch{return{}}};
+const MAN=[9,10,22],lk=x=>x[0]+'_'+x[1];
+function seen(){const o=L.tr;if(DEMO||!o)return;const b=mem('wg-n'),n=+o.n;if(b[o.t]!==n){b[o.t]=n;const z=Object.keys(b).sort((a,c)=>a-c);while(z.length>60)delete b[z.shift()];mem('wg-n',b)}}
+function letAll(){
+ const b=mem('wg-let'),nb=mem('wg-n'),out={},pip=+L.pip||.1,N=+(/gagal tembus (\d+)/i.exec(L.set||'')?.[1]||0),u=+L.ord?+L.pm/+L.ord:0,keep={};let ch=false;
+ const cost=x=>x[2]<0?(+L.sprA||+L.spr||0)*pip:0,mk=(x,z)=>{const n=nb[Object.keys(nb).find(t=>Math.abs(t-x[0])<=120)]||0,q=(z.p+cost(x)-x[3])*x[2]/pip;return{t:z.t,w:z.w,p:z.p,q,v:n&&u?q*n*u:null}};
+ T.forEach(x=>{if(x[6]||!MAN.includes(x[5]%100))return;const id=lk(x);if(b[id]){out[id]=keep[id]=b[id];return}
+  const i=M.findIndex(q=>q[0][0]+60>x[1]);if(i<330)return;const z=letRun(M,x,N,pip),m=M[i][0],o=mk(x,z||{t:0,p:L.px,w:0}),d=(o.p-(m[2]+m[3])/2)*x[2];
+  o.win=o.v!==null?Math.sign(x[4]-o.v):Math.abs(d)<=(m[2]-m[3])/2?0:-Math.sign(d);out[id]=o;if(z){keep[id]=o;ch=true}});
+ if(ch&&!DEMO)mem('wg-let',keep);return out}
+const letTxt=o=>{const a=o.v!==null?s(o.v)+' '+esc(L.cur):pp(o.q);return o.t?`Kalau dibiarkan: ${a}, tutup ${hm(o.t)} (${WHY[o.w].replace('#',o.w===3?500:/gagal tembus (\d+)/i.exec(L.set||'')?.[1]||'')})`:`Kalau dibiarkan, setakat ini: ${a}`};
+// RSI(8) M5 dikira dari candle M1 (cara Wilder, sama seperti MT5). Nilai disimpan pada candle M1 terakhir setiap candle M5
+function rsi5(){
+ const b=[];M.forEach((x,i)=>{const k=Math.floor(x[0][0]/300);if(b.length&&b[b.length-1].k===k){b[b.length-1].c=x[0][4];b[b.length-1].j=i}else b.push({k,c:x[0][4],i,j:i})});
+ let u=0,d=0;b.forEach((x,n)=>{if(!n)return;const v=x.c-b[n-1].c,a=Math.max(v,0),z=Math.max(-v,0);if(n<=8){u+=a/8;d+=z/8}else{u=(u*7+a)/8;d=(d*7+z)/8}if(n>=40)x.v=u+d?100*u/(u+d):50});return b}
+function near(){const Z=L.z||[],pip=+L.pip||.1,px=+L.px,inn=Z.find(z=>px<=z[1]&&px>=z[2]);if(!Z.length)return'';
+ const up=Z.filter(z=>z[3]<0&&z[2]>px).map(z=>z[2]-px),dn=Z.filter(z=>z[3]>0&&z[1]<px).map(z=>px-z[1]),a=[];
+ if(inn)a.push('Harga dalam zone '+(inn[3]>0?'BUY':'SELL'));if(up.length)a.push('Zone SELL '+f(Math.min(...up)/pip,0)+' pip di atas');if(dn.length)a.push('Zone BUY '+f(Math.min(...dn)/pip,0)+' pip di bawah');return a.join(', ')}
+function rsiPaint(X,from0,n,W,r){
+ const g=$('r0'),H=g.clientHeight,b=rsi5().filter(x=>x.v!==undefined),Y=v=>4+(100-v)/100*(H-8),q=b[b.length-1];g.style.display=$('rt').style.display=q?'':'none';if(!q)return;g.replaceChildren();
+ g.append(E('rect',{x:0,y:4,width:W-r,height:H-8,fill:'#0a0e17',rx:6}));[80,20].forEach(v=>g.append(E('line',{x1:0,x2:W-r,y1:Y(v),y2:Y(v),stroke:'#4a5876','stroke-dasharray':'4 4'}),E('text',{x:W,y:Y(v)+4,'text-anchor':'end'},v)));
+ const a0=Math.max(0,from0),P=b.map(x=>[(x.i+x.j)/2-a0,x.v]);if(q)P[P.length-1][0]=q.j-a0;const pt=[];P.forEach((x,i)=>{const nx=P[i+1],pv=P[i-1];if((x[0]>=0&&x[0]<=n-1)||(nx&&x[0]<0&&nx[0]>=0)||(pv&&x[0]>n-1&&pv[0]<=n-1))pt.push(x)});
+ const cut=E('clipPath',{id:'rc'});cut.append(E('rect',{x:0,y:0,width:W-r,height:H}));g.append(cut,E('path',{d:pt.map((x,i)=>(i?'L':'M')+X(x[0]).toFixed(1)+' '+Y(x[1]).toFixed(1)).join(''),fill:'none',stroke:'#c4b5fd','stroke-width':1.8,'stroke-linejoin':'round','clip-path':'url(#rc)'}));
+ const h=E('line',{y1:4,y2:H-4,stroke:'#93a0b8','stroke-dasharray':'2 3',opacity:0});g.append(h);
+ g._at=(i,on)=>{const x=on?b.find(z=>i+a0>=z.i&&i+a0<=z.j):q;h.setAttribute('opacity',on?1:0);if(on){h.setAttribute('x1',X(i));h.setAttribute('x2',X(i))}$('rt').innerHTML=`RSI(8) M5 <b>${x?f(x.v,1):'-'}</b>`+(x?x.v<=20?', terlampau rendah':x.v>=80?', terlampau tinggi':'':'')}}
 function candles(){merge();paint()}
 function paint(){
  const g=$('c0'),W=g.clientWidth,H=g.clientHeight,r=62,b=22;if(!W||!M?.length)return;g.replaceChildren();const live=back<=0,from0=M.length-back-WIN,lead=Math.max(0,-from0),V=M.slice(Math.max(0,from0),Math.min(M.length,M.length-back)),c=V.map(x=>x[0]),n=c.length,st=(W-r)/WIN,w=Math.max(1,st*.62),o=live?L.tr:null,X=i=>st*(i+lead+.5),end=X(n-1)+st/2,dr=Math.max(1.6,Math.min(3.5,st*.75)),t0=c[0][0],t1=c[n-1][0]+60,at=t=>{let i=c.findIndex(x=>x[0]+60>t);return i<0?n-1:i};
@@ -133,7 +177,7 @@ function paint(){
  if(live){if(L.mkt!==false&&!off())g.append(E('circle',{class:'ping',cx:X(n-1),cy:py,r:4,fill:'#fff'}));g.append(E('circle',{cx:X(n-1),cy:py,r:4,fill:'#fff',stroke:'#0f1420','stroke-width':1.5}))}
  const h=E('line',{y1:4,y2:H-b,stroke:'#93a0b8','stroke-dasharray':'2 3'});g.append(h);
  const day=dm(c[0][0])===dm(now())?'':dm(c[0][0])+', ';
- g._st=st;g._n=n;g._l=lead;g._put=i=>{cur=i;const x=c[i];h.setAttribute('opacity',x?1:0);if(x){h.setAttribute('x1',X(i));h.setAttribute('x2',X(i))}$('t0').innerHTML=x?`<b>${hm(x[0])}</b> buka ${f(x[1],L.dg)}, tinggi ${f(x[2],L.dg)}, rendah ${f(x[3],L.dg)}, tutup ${f(x[4],L.dg)}`:back===home()?`<b>M1, ${n} candle terakhir</b>`:`<b>${day}${hm(c[0][0])} \u2013 ${hm(c[n-1][0])}</b>`};g._put(cur<n?cur:-1);
+ rsiPaint(X,from0,n,W,r);g._st=st;g._n=n;g._l=lead;g._put=i=>{cur=i;const x=c[i];$('r0')._at?.(i,!!x);h.setAttribute('opacity',x?1:0);if(x){h.setAttribute('x1',X(i));h.setAttribute('x2',X(i))}$('t0').innerHTML=x?`<b>${hm(x[0])}</b> buka ${f(x[1],L.dg)}, tinggi ${f(x[2],L.dg)}, rendah ${f(x[3],L.dg)}, tutup ${f(x[4],L.dg)}`:back===home()?`<b>M1, ${n} candle terakhir</b>`:`<b>${day}${hm(c[0][0])} \u2013 ${hm(c[n-1][0])}</b>`};g._put(cur<n?cur:-1);
  $('nowb').hidden=back===home();$('zi').disabled=WIN<=ZMIN;$('zo').disabled=WIN>=ZMAX;strip();
 }
 // baris bawah chart: lompat dari satu entry EA ke entry lain
