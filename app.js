@@ -40,14 +40,14 @@ function control(){
 function cards(){
  const cur=esc(L.cur),pip=+L.pip||.1,o=L.tr,c=L.c||[],h=c.length?L.px-c[0][1]:0;
  price();gauge();
- const q=o?pips():h/pip;$('pd').textContent=o?pp(q)+' dari entry':pp(q)+' sejam ini';$('pd').className=k(q);
+ const all=allPos(),q=all?all.q:h/pip;$('pd').textContent=all?pp(q)+(all.n>1?' purata semua layer':' dari entry'):pp(q)+' sejam ini';$('pd').className=k(q);
  $('ps').textContent=(L.mkt===false?'Pasaran tutup. ':'')+`XAUUSD, spread ${f(L.spr,1)} pip`;$('zd').textContent=near();$('zd').hidden=!near();
  const dot=L.dot||[0,0],need=L.tf===false?2:3,V=[+dot[1],+L.m1,need>2?+L.m5:0],sum=V[0]+V[1]+V[2],dir=Math.sign(sum),sd=v=>v>0?'BUY':v<0?'SELL':'-',nm=['Dot','M1','M5'].slice(0,need),no=nm.filter((_,i)=>!dir||V[i]!==dir);
  // lampu syarat entry: arah majoriti menyala, yang lawan arah itu yang menahan entry
  const info=`<div class="row"><span class="dim">Syarat entry</span><b class="${no.length?'':'ok'}">${dir?`${need-no.length}/${need} ${sd(dir)}${no.length?', tunggu '+no.join(' + '):', '+esc(L.rd||'masuk pada dot baru')}`:'Belum searah'}</b></div><div class="lamps">${nm.map((n,i)=>`<span class="${dir&&V[i]===dir?'on':V[i]?'no':''}"><i></i>${n} ${sd(V[i])}</span>`).join('')}</div><div class="row"><span class="dim">Dot terakhir</span><b>${dot[0]?sd(dot[1])+', '+hm(+dot[0]):'-'}</b></div>`;
  const X2=L.tx,tx=X2?`<div class="row"><span class="dim">Trend ${X2.d>0?'BUY':'SELL'} x${+X2.n} @ ${f(X2.e,L.dg)}</span><b class="${k(+X2.pl)}">${s(+X2.pl)}</b></div>`:'';
- $('open').innerHTML=o?`<div class="rows" style="margin-top:12px"><div class="row"><span class="dim">Entry</span><b>${f(o.e,L.dg)}</b></div>${L.how&&!+o.s&&!+o.g?`<div class="row"><span class="dim">Tutup bila</span><b>${esc(L.how).split(' | ').join('<br>')}</b></div>`:`<div class="row"><span class="dim">Stop untung</span><b>${+o.s?f(o.s,L.dg)+', kunci '+pp((o.s-o.e)*o.d/pip):+o.g?'Mula di '+f(o.g,L.dg):'Belum ada'}</b></div>`}${tx}${info}</div>`
-  :`<h2>${X2?'Layer trend sedang berjalan':'Tiada trade'}</h2><div class="rows" style="margin-top:8px">${tx}${info}</div><div class="why"><small>Kenapa EA belum entry?</small><p>${esc(L.why)}</p></div>`;
+ $('open').innerHTML=o?`<div class="rows" style="margin-top:12px"><div class="row"><span class="dim">Dot ${o.d>0?'BUY':'SELL'} x${+o.n} @ ${f(o.e,L.dg)}</span><b class="${k(+o.pl)}">${s(+o.pl)}</b></div>${tx}${L.how&&!+o.s&&!+o.g?`<div class="row"><span class="dim">Tutup bila</span><b>${esc(L.how).split(' | ').join('<br>')}</b></div>`:`<div class="row"><span class="dim">Stop untung</span><b>${+o.s?f(o.s,L.dg)+', kunci '+pp((o.s-o.e)*o.d/pip):+o.g?'Mula di '+f(o.g,L.dg):'Belum ada'}</b></div>`}${info}</div>`
+  :`${X2?'':'<h2>Tiada trade</h2>'}<div class="rows" style="margin-top:8px">${tx}${info}</div><div class="why"><small>${X2?'Kenapa layer dot belum entry?':'Kenapa EA belum entry?'}</small><p>${esc(L.why)}</p></div>`;
  const A=span(),day=R===1,net=(day?+L.dn:A.reduce((a,x)=>a+x[4],0))+fl(),w=day?+L.dw:A.filter(x=>x[4]>0).length,l=day?+L.dl:A.length-w;
  $('hl').textContent='Untung '+(day?'hari ini':R+' hari');$('hv').className='big '+k(net);$('hv').textContent=s(net)+' '+L.cur;$('hs').textContent=`${w} menang, ${l} kalah`+(o||X2?`, termasuk trade berjalan`:'');
  // susut 30 hari dari puncak, dibanding dengan paras amaran
@@ -68,23 +68,25 @@ function price(){
  if(el.children.length!==x.length||[...x].some((c,i)=>/\d/.test(c)!==(el.children[i].tagName==='I')))el.innerHTML=[...x].map(c=>/\d/.test(c)?'<i><u>'+[0,1,2,3,4,5,6,7,8,9].map(n=>`<s>${n}</s>`).join('')+'</u></i>':`<span>${c}</span>`).join('');
  [...x].forEach((c,i)=>{const e=el.children[i];if(e.tagName==='I')e.firstChild.style.transform=`translateY(${-c*10}%)`;else e.textContent=c});
  if(last!==null&&L.px!==last){el.className=L.px>last?'fu':'fd';setTimeout(()=>el.className='',160)}last=L.px;
- const q=L.tr?Math.max(-1,Math.min(1,pips()/60)):0;$('gu').style.opacity=q>0?.3+q*.6:L.tr?0:.12;$('gd').style.opacity=q<0?.3-q*.6:0;
+ const al=allPos(),q=al?Math.max(-1,Math.min(1,al.q/60)):0;$('gu').style.opacity=q>0?.3+q*.6:al?0:.12;$('gd').style.opacity=q<0?.3-q*.6:0;
 }
 const pips=()=>(L[L.tr.d>0?'px':'ask']-L.tr.e)*L.tr.d/(+L.pip||.1);
+// semua layer EA (dot + trend) sebagai satu: untung dijumlah, pip dipurata ikut bilangan layer. Sama seperti angka panel MT5
+const allPos=()=>{const A=[L.tr,L.tx].filter(Boolean);if(!A.length)return null;const n=A.reduce((a,o)=>a+ +o.n,0);return{A,n,pl:A.reduce((a,o)=>a+ +o.pl,0),t:Math.min(...A.map(o=>+o.t||1e12)),q:A.reduce((a,o)=>a+(L[o.d>0?'px':'ask']-o.e)*o.d/(+L.pip||.1)*o.n,0)/n}};
 const GA='M30 160A140 140 0 0 1 310 160',GL=Math.PI*140;
 function gauge(){
- const g=$('gauge'),o=L.tr;g.style.display=o?'':'none';$('gh').hidden=!o;if(!o)return;
- $('gh').innerHTML=`<h2>${o.d>0?'BUY':'SELL'} x${+o.n} sedang berjalan</h2><small>sejak ${hm(+o.t)}</small>`;
- if(!g.firstChild){const P=(id,st,w,x={})=>E('path',{id,d:GA,fill:'none',stroke:st,'stroke-width':w,...x});
-  g.append(P('g0','#1a2438',16),P('g1','#58a6ff',34,{opacity:.16}),P('g2','#58a6ff',16),P('g3','#70d6be',5),E('g',{id:'gt'}),E('g',{id:'needle',style:'transform-origin:170px 160px'}),E('text',{id:'gv',class:'v',x:170,y:138,'text-anchor':'middle'}),E('text',{id:'gp',class:'p',x:170,y:161,'text-anchor':'middle'}),E('text',{id:'gs',x:170,y:188,'text-anchor':'middle'}));
+ const g=$('gauge'),P=allPos(),o=L.tr;g.style.display=P?'':'none';$('gh').hidden=!P;if(!P)return;
+ $('gh').innerHTML=`<h2>${P.A.map(z=>(z===L.tx?'Trend ':'')+(z.d>0?'BUY':'SELL')+' x'+ +z.n).join(' + ')}</h2><small>sejak ${hm(P.t)}</small>`;
+ if(!g.firstChild){const Pa=(id,st,w,x={})=>E('path',{id,d:GA,fill:'none',stroke:st,'stroke-width':w,...x});
+  g.append(Pa('g0','#1a2438',16),Pa('g1','#58a6ff',34,{opacity:.16}),Pa('g2','#58a6ff',16),Pa('g3','#70d6be',5),E('g',{id:'gt'}),E('g',{id:'needle',style:'transform-origin:170px 160px'}),E('text',{id:'gv',class:'v',x:170,y:138,'text-anchor':'middle'}),E('text',{id:'gp',class:'p',x:170,y:161,'text-anchor':'middle'}),E('text',{id:'gs',x:170,y:188,'text-anchor':'middle'}));
   $('needle').append(E('path',{d:'M44 160L18 153L18 167Z',fill:'#fff'}))}
- const q=pips(),m=[100,200,300,500,1000,2000,5000].find(z=>z>=Math.abs(q)*1.05)||1e4,F=v=>Math.max(0,Math.min(1,(v/m+1)/2)),lock=+o.s?(o.s-o.e)*o.d/L.pip:null,start=+o.g?(o.g-o.e)*o.d/L.pip:null;
+ const q=P.q,solo=o&&!L.tx,m=[100,200,300,500,1000,2000,5000].find(z=>z>=Math.abs(q)*1.05)||1e4,F=v=>Math.max(0,Math.min(1,(v/m+1)/2)),lock=solo&&+o.s?(o.s-o.e)*o.d/L.pip:null,start=solo&&+o.g?(o.g-o.e)*o.d/L.pip:null;
  const arc=(id,a,b)=>{const e=$(id),x=Math.min(a,b),w=Math.max(.0001,Math.abs(b-a));e.setAttribute('stroke-dasharray',`${w*GL} ${GL*2}`);e.setAttribute('stroke-dashoffset',-x*GL)},col=q>=0?'#58a6ff':'#f46876';
  arc('g1',.5,F(q));arc('g2',.5,F(q));$('g1').setAttribute('stroke',col);$('g2').setAttribute('stroke',col);$('g3').style.opacity=lock===null?0:1;if(lock!==null)arc('g3',.5,F(lock));
  $('needle').style.transform=`rotate(${F(q)*180}deg)`;
  const G=$('gt');G.replaceChildren();[[-m,'\u2212'+m,0],[0,'Entry',1],start&&start<m*.93?[start,'+'+start.toFixed(0),1]:null,[m,'+'+m,0]].filter(Boolean).forEach(([v,t,k])=>{const a=Math.PI*(1-F(v)),c=Math.cos(a),n=Math.sin(a);if(k)G.append(E('line',{x1:170+c*131,y1:160-n*131,x2:170+c*149,y2:160-n*149,stroke:'#e4eaf4','stroke-width':2}));G.append(k?E('text',{x:170+c*112,y:160-n*112+(v?3:6),'text-anchor':'middle'},t):E('text',{x:170+c*140,y:184,'text-anchor':'middle'},t))});
- $('gv').textContent=s(+o.pl);$('gv').style.fill=col;$('gp').textContent=L.cur+', '+pp(q);$('gs').textContent=lock!==null?'Untung dikunci '+pp(lock):start?'Trailing mula pada '+pp(start):'';
- g.setAttribute('aria-label',`Meter trade, ${pp(q)}, untung ${s(+o.pl)} ${L.cur}`);
+ $('gv').textContent=s(P.pl);$('gv').style.fill=col;$('gp').textContent=L.cur+', '+(P.n>1?'purata ':'')+pp(q);$('gs').textContent=lock!==null?'Untung dikunci '+pp(lock):start?'Trailing mula pada '+pp(start):'';
+ g.setAttribute('aria-label',`Meter trade, ${pp(q)}, untung ${s(P.pl)} ${L.cur}`);
 }
 
 /* ---- chart ---- */
