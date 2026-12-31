@@ -1,6 +1,6 @@
 {
 const $=i=>document.getElementById(i),C=window.DASH||{},DEMO=!C.url||!C.key,DAY=86400;
-const HAD=2433,HADT=182;   // paras amaran susut (USC): susut terbesar kajian 2025-2026 pada 8 x 0.01 lot (0.80 setiap pip); setiap layer trend menambah lebih kurang 182
+const HAD=1850;   // paras amaran susut (USC) pada 8 x 0.01 lot (0.80 setiap pip), ikut susut terbesar v6.16 dalam kajian 2025-2026 (1,843, trend 6 + lantunan 8). Dinaikkan ikut lot
 const SPR=5;           // purata spread yang dianggap tinggi (pip): biasa 3.8 hingga 4.3, EA tolak entry atas 6
 const PUTUS=90;        // EA dikira terputus selepas sekian saat tanpa data
 const PG=15;           // baris sejarah setiap kali
@@ -32,22 +32,23 @@ function control(){
  const b=$('auto'),dead=off()||netErr,v=cmd?.k==='auto'?cmd.v:!!L.auto;b.setAttribute('aria-checked',v);b.disabled=dead||!!cmd;
  $('ah').textContent=cmd?.k==='auto'?(cmd.v?'Menghidupkan EA':'Mematikan EA'):L.auto?'EA ON':'EA OFF';
  $('as').textContent=dead?'Tak boleh ditukar sekarang':cmd?.k==='auto'?'Menunggu PC sahkan':L.auto?'EA buka trade bila ada dot':any()?'Tiada trade baru. Trade berjalan tetap diurus sampai tutup':'Tiada trade baru dibuka';
- const c=$('close'),z=cmd?.k==='close'||PO().some(o=>o.c);c.hidden=!any();c.disabled=dead||!!cmd||!!z;c.textContent=z?'MENUTUP...':MN().length?'TUTUP SEMUA TRADE EA':'TUTUP SEMUA';
+ const c=$('close'),c2=$('close2'),z=cmd?.k==='close'||PO().some(o=>o.c);c.hidden=!any();c.disabled=dead||!!cmd||!!z;c.textContent=z?'MENUTUP...':MN().length?'TUTUP SEMUA TRADE EA':'TUTUP SEMUA';
+ if(had2!==null&&had2!==!!any()){hold2=Date.now()+2000;setTimeout(()=>{if(L)control()},2050)}had2=!!any();   // butang atas baru muncul: kunci 2 saat
  // BUY/SELL dan TUTUP SEMUA bertukar tempat: kunci sekejap supaya jari tidak tertekan butang yang baru muncul
  const has=!!L.tr;if(had!==null&&had!==has){hold=Date.now()+2000;setTimeout(()=>{if(L)control()},2050)}had=has;const h=Date.now()<hold,od=cmd?.k==='buy'||cmd?.k==='sell';
- if(h)c.disabled=true;$('ord').hidden=has||!L.ord;for(const k of['buy','sell']){const x=$(k);x.disabled=dead||!!cmd||h||L.mkt===false;x.textContent=cmd?.k===k?'MEMBUKA...':`${k.toUpperCase()} x${L.ord}`}
+ if(h)c.disabled=true;c2.hidden=c.hidden;c2.textContent=c.textContent;c2.disabled=c.disabled||Date.now()<hold2;$('ord').hidden=has||!L.ord;for(const k of['buy','sell']){const x=$(k);x.disabled=dead||!!cmd||h||L.mkt===false;x.textContent=cmd?.k===k?'MEMBUKA...':`${k.toUpperCase()} x${L.ord}`}
  if(od&&!msg)$('cs').textContent='Menunggu EA buka trade';else $('cs').textContent=msg||(L.ord&&!has&&L.mkt===false?'BUY dan SELL boleh ditekan bila pasaran buka.':'');$('cs').style.marginTop=$('cs').textContent?'10px':0;
 }
 // harga sasaran TUTUP SEMUA (InpBasketPip) untuk layer dot: dari layer pertama atau harga purata, sama seperti EA
 const goal=()=>{const o=L.tr;return o&&L.bp&&+L.bp[0]>0&&!+o.s?(+L.bp[1]?+o.f:+o.e)+o.d*L.bp[0]*(+L.pip||.1):0};
 function cards(){
  const cur=esc(L.cur),pip=+L.pip||.1,o=L.tr,c=L.c||[],h=c.length?L.px-c[0][1]:0;
- price();gauge();
+ merge();price();gauge();
  const all=allPos(),q=all?all.q:h/pip;$('pd').textContent=all?pp(q)+(all.n>1?' purata semua layer':' dari entry'):pp(q)+' sejam ini';$('pd').className=k(q);
  $('ps').textContent=(L.mkt===false?'Pasaran tutup. ':'')+`XAUUSD, spread ${f(L.spr,1)} pip`;$('zd').textContent=near();$('zd').hidden=!near();
  const dot=L.dot||[0,0],need=L.tf===false?2:3,V=[+dot[1],+L.m1,need>2?+L.m5:0],sum=V[0]+V[1]+V[2],dir=Math.sign(sum),sd=v=>v>0?'BUY':v<0?'SELL':'-',nm=['Dot','M1','M5'].slice(0,need),no=nm.filter((_,i)=>!dir||V[i]!==dir);
  // lampu syarat entry: arah majoriti menyala, yang lawan arah itu yang menahan entry
- const info=`<div class="row"><span class="dim">Syarat entry</span><b class="${no.length?'':'ok'}">${dir?`${need-no.length}/${need} ${sd(dir)}${no.length?', tunggu '+no.join(' + '):', '+esc(L.rd||'masuk pada dot baru')}`:'Belum searah'}</b></div><div class="lamps">${nm.map((n,i)=>`<span class="${dir&&V[i]===dir?'on':V[i]?'no':''}"><i></i>${n} ${sd(V[i])}</span>`).join('')}</div><div class="row"><span class="dim">Dot terakhir</span><b>${dot[0]?sd(dot[1])+', '+hm(+dot[0]):'-'}</b></div>`;
+ const info=`<div class="row"><span class="dim">Syarat entry</span><b class="${no.length?'':'ok'}">${dir?`${need-no.length}/${need} ${sd(dir)}${no.length?', tunggu '+no.join(' + '):', '+esc(L.rd||'masuk pada dot baru')}`:'Belum searah'}</b></div><div class="lamps">${nm.map((n,i)=>`<span class="${dir&&V[i]===dir?'on':V[i]?'no':''}"><i></i>${n} ${sd(V[i])}</span>`).join('')}</div><div class="row"><span class="dim">Dot terakhir</span><b>${dot[0]?sd(dot[1])+', '+hm(+dot[0]):'-'}</b></div>`+m5Row(pip);
  const lagi2=(z,en)=>{const v=(z.tp-L[(z.d>0)!==!!en?'px':'ask'])*z.d/pip;return v>0?'lagi '+f(v,0)+' pip':'dah sampai'};
  const X2=L.tx||L.tb,tx=PO().filter(z=>z!==o).map(z=>`<div class="row"><span class="dim">${GN[gi(z)]}${z.d>0?'BUY':'SELL'} x${+z.n} @ ${f(z.e,L.dg)}</span><b class="${k(+z.pl)}">${s(+z.pl)}</b></div>`+(+z.tp?`<div class="row"><span class="dim">Sasaran ${GN[gi(z)].toLowerCase()}</span><b>${f(z.tp,L.dg)}, ${lagi2(z)}</b></div>`:'')+(z===L.tb&&L.ba&&+L.ba[0]>0&&+z.f&&!+z.ad?`<div class="row"><span class="dim">Tambah ${+L.ba[0]} layer pada +${f(L.ba[1],0)}</span><b>${f(+z.f+z.d*L.ba[1]*pip,L.dg)}, ${lagi2({tp:+z.f+z.d*L.ba[1]*pip,d:z.d},1)}</b></div>`:'')).join('');
  const g0=goal(),tgt=(g0?`<div class="row"><span class="dim">Sasaran dot +${f(L.bp[0],0)}</span><b>${f(g0,L.dg)}, ${lagi2({tp:g0,d:o.d})}</b></div>`:'');
@@ -60,7 +61,7 @@ function cards(){
  $('hl').textContent='Untung EA '+(day?'hari ini':R+' hari');$('hv').className='big '+k(net);$('hv').textContent=s(net)+' '+L.cur;$('hs').textContent=`${w} menang, ${l} kalah`+(any()?`, ${PO().length} berjalan`:'');mix(net);
  // susut 30 hari dari puncak, dibanding dengan paras amaran
  let v=0,pk=0,mx=0;EAT().forEach(x=>{v+=x[4];pk=Math.max(pk,v);mx=Math.max(mx,pk-v)});v+=fl();pk=Math.max(pk,v);const nowDd=pk-v;mx=Math.max(mx,nowDd,+L.dd||0);   // susut hari ini termasuk trade berjalan, jadi susut 30 hari tak boleh lebih kecil
- const ref=(HAD+HADT*(+L.tl||0))*(+L.pm||.8)/.8,bad=mx>ref,sp=+L.sprA,hi=sp>SPR,part=+L.cap>0?Math.min(1,L.left/L.cap):0;
+ const ref=HAD*(+L.pm||.8)/.8,bad=mx>ref,sp=+L.sprA,hi=sp>SPR,part=+L.cap>0?Math.min(1,L.left/L.cap):0;
  $('risk').innerHTML=`<div class="row"><span class="dim">Susut dari puncak hari ini</span><b>${f(L.dd)} ${cur}</b></div>`+(+L.lp?`<div class="row"><span class="dim">Baki had rugi harian ${+L.lp}%${rec()&&(MN().length||T.some(x=>x[6]===3&&x[1]>=L.day))?'<br><small>termasuk trade manual</small>':''}</span><b>${f(L.left)} ${cur}</b></div><div class="bar"><i style="width:${part*100}%;${part<.4?'background:var(--dn)':''}"></i></div>`:'')
  +`<div class="row"><span class="dim">Susut terbesar 30 hari</span><b class="${bad?'dn':''}">${f(mx)} ${cur}</b></div><div class="row"><span class="dim">Paras amaran susut</span><b>${f(ref,0)} ${cur}</b></div><div class="row"><span class="dim">Purata spread, ${+L.sprN||0} entry</span><b class="${hi?'dn':''}">${+L.sprN?f(sp,1)+' pip':'Belum ada'}${hi?', tinggi':''}</b></div>`
  +(bad?`<p class="warn" style="margin-top:12px">Susut dah melepasi paras amaran. Pertimbangkan OFF dulu.</p>`:'');
@@ -96,6 +97,13 @@ function tri(){
 }
 
 /* ---- harga berpusing, cahaya latar, meter ---- */
+// berapa jauh MA M5 (60 lawan 250, candle tertutup, sama seperti EA) dari bertukar arah. Hanya bila M5 menahan M1
+function m5Gap(){
+ if(!M?.length||L.tf===false)return null;const b=[];M.forEach(([c])=>{const q=Math.floor(c[0]/300);if(b.length&&b[b.length-1][0]===q)b[b.length-1][1]=c[4];else b.push([q,c[4]])});b.pop();
+ const n=b.length;if(n<256)return null;const g=e=>{let x=0,y=0;for(let i=e-250;i<e;i++){y+=b[i][1];if(i>=e-60)x+=b[i][1]}return x/60-y/250},now=g(n),d=now>0?1:-1;if(d!==+L.m5)return null;   // tak sepadan dengan EA (contoh MA lain): jangan papar
+ let x=0,y=0,at=0;for(let i=n-250;i<n;i++){y+=b[i][1];if(i>=n-60)x+=b[i][1]}for(let k=1;k<=144&&!at;k++){x+=+L.px-(k<=60?b[n-61+k][1]:+L.px);y+=+L.px-b[n-251+k][1];if((x/60-y/250)*d<=0)at=(b[n-1][0]+1+k)*300}
+ return{d,gap:Math.abs(now),near:Math.abs(now)<Math.abs(g(n-6)),at}}
+const m5Row=pip=>{if(!+L.m1||!+L.m5||+L.m1===+L.m5)return'';const x=m5Gap();return x?`<div class="row"><span class="dim">M5 ke ${bs(-x.d)}</span><b>lagi ${f(x.gap/pip,0)} pip, makin ${x.near?'dekat':'jauh'}${L.mkt===false?'':`<br><small>${x.at?'Kalau harga kekal: sekitar '+hm(x.at):'Kalau harga kekal: lebih 12 jam'}</small>`}</b></div>`:''};
 let last=null;
 function price(){
  const x=f(L.px,L.dg),el=$('px');el.setAttribute('aria-label','Harga '+x);
@@ -275,14 +283,14 @@ $('cal').onclick=e=>{const b=e.target.closest('button[data-i]');if(b){pick=+b.da
 const draw=()=>{if(L){candles();equity()}},all=()=>{document.querySelectorAll('.view').forEach(e=>e.hidden=false);cards();calendar();status();draw()};
 
 /* ---- arahan ke EA ---- */
-let wait=0,had=null,hold=0;
+let wait=0,had=null,hold=0,had2=null,hold2=0;
 const reply=k=>{const r=L.res||'';if(k==='close')return'EA dah terima arahan tutup.';if(k==='auto')return'';if(r.startsWith('TOLAK'))return'Trade tidak dibuka: '+r.slice(7)+'.';return L.tr?`${k.toUpperCase()} x${L.tr.n} dah dibuka.`:'EA dah hantar, tapi trade belum terbuka. Semak MT5.'};
 async function send(kind,v){
  if(cmd||off()||netErr)return;msg='';cmd={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),k:kind,v};control();
  if(DEMO){setTimeout(()=>{if(kind==='auto')L.auto=v;else if(kind!=='close'){const d=kind==='buy'?1:-1,e=d>0?L.ask||L.px:L.px;L.tr={t:now(),d,n:L.ord,lot:.08,e,s:0,g:e+d*50*L.pip,pl:0,c:false};L.res=''}else{L.bal+=fl();L.dn+=fl();L.dw++;if(L.tr)T.push([L.tr.t,now(),L.tr.d,L.tr.e,L.tr.pl]);L.tr=L.tx=L.tb=null;L.why=L.auto?'Menunggu dot baru':'EA OFF: tiada trade baru'}if(!L.auto)L.why='EA OFF: tiada trade baru';cmd=null;msg=kind==='close'?'Semua trade dah ditutup.':reply(kind);all()},1500);return}
  try{await api('cmd','PUT',cmd);wait=Date.now()+45000;nextAt=Date.now()+2500}catch(e){if(kind==='buy'||kind==='sell'){wait=Date.now()+45000;nextAt=Date.now()+2500;return}cmd=null;msg='Arahan tak sampai. Cuba lagi.';control()}   // BUY/SELL: mungkin sudah sampai, jadi tunggu jawapan EA
 }
-$('auto').onclick=()=>send('auto',!L.auto);$('close').onclick=()=>send('close');for(const k of['buy','sell'])$(k).onclick=()=>{if(!L.tr&&L.mkt!==false&&Date.now()>=hold)send(k)};
+$('auto').onclick=()=>send('auto',!L.auto);$('close').onclick=$('close2').onclick=()=>send('close');for(const k of['buy','sell'])$(k).onclick=()=>{if(!L.tr&&L.mkt!==false&&Date.now()>=hold)send(k)};
 $('rng').onclick=e=>{const b=e.target.closest('button');if(b){R=+b.dataset.r;show=PG;all()}};$('more').onclick=()=>{show+=20;cards()};
 const tab=t=>{$('app').dataset.tab=t;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===t));scrollTo(0,0);draw()};
 $('list').onclick=e=>{const q=e.target.closest('.go')?.closest('li').dataset.k,x=q&&list().find(z=>key(z)===q);if(x){tab('main');goTo(x);$('a-chart').scrollIntoView({block:'start'})}};
@@ -298,7 +306,7 @@ const ro=new ResizeObserver(draw);ro.observe($('c0'));ro.observe($('c1'));
 
 /* ---- data contoh ---- */
 if(DEMO){
- const set=x=>{S=x;const z=JSON.parse(JSON.stringify(window.SAMPLE));L=z.live;DY=z.day||null;back=home();sel='';lastT=0;L.ord=8;L.pip=L.pip||.1;had=null;T=z.hist.t;O=z.hist.o||[];cmd=null;msg='';if(S==='no'){L.tr=null;L.why='SELL ditahan: harga dalam zone demand'}all();document.querySelectorAll('#dm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S))};
+ const set=x=>{S=x;const z=JSON.parse(JSON.stringify(window.SAMPLE));L=z.live;DY=z.day||null;back=home();sel='';lastT=0;L.ord=8;L.pip=L.pip||.1;had=had2=null;T=z.hist.t;O=z.hist.o||[];cmd=null;msg='';if(S==='no'){L.tr=null;L.why='SELL ditahan: harga dalam zone demand'}all();document.querySelectorAll('#dm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S))};
  $('demo').hidden=$('pv').hidden=false;$('dm').onclick=e=>{const b=e.target.closest('button');if(b){set(b.dataset.s);scrollTo({top:0})}};set('on');setInterval(()=>{demoSec=demoSec>=5?1:demoSec+1;if(demoSec===1&&S!=='off'&&!cmd&&!document.hidden){const c=L.c[L.c.length-1],d=[-.42,.31,-.66,.87,-.25,-.93,.58,.74,-.37,.49,-.8,.44][tk++%12];L.px=+(L.px+d).toFixed(2);L.ask=+(L.ask+d).toFixed(2);c[4]=L.px;c[2]=Math.max(c[2],L.px);c[3]=Math.min(c[3],L.px);if(L.tr)L.tr.pl=+(pips()*L.pm).toFixed(2);all()}else status()},1000);
 }
 
