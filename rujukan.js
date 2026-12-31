@@ -12,8 +12,9 @@ function connect(url){return new Promise((ok,no)=>{const s=new WebSocket(url),W=
  const end=()=>{clearTimeout(t);no(Error('putus'));W.forEach(p=>p[1](Error('putus')));W.clear()};s.onerror=s.onclose=end;
  s.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}const p=W.get(m.req_id);if(!p)return;W.delete(m.req_id);m.error?p[1](Error(m.error.code)):p[0](m)};
  s.onopen=()=>{clearTimeout(t);ok({close:()=>s.close(),ask:o=>new Promise((a,b)=>{if(s.readyState!==1)return b(Error('putus'));const i=++id;W.set(i,[a,b]);setTimeout(()=>{if(W.delete(i))b(Error('lambat'))},12000);s.send(JSON.stringify({...o,req_id:i}))})})}})}
-// Deriv sekali-sekala menjawab ralat untuk satu simbol: cuba lagi sebelum mengalah
-async function candles(ws,y,count,min){let err;for(let n=0;n<4;n++){try{const c=((await ws.ask({ticks_history:y,end:'latest',style:'candles',granularity:3600,count,adjust_start_time:1})).candles||[]).map(b=>({t:+b.epoch,h:+b.high,l:+b.low,c:+b.close}));if(c.length>=min)return c;err=Error('kurang')}catch(e){err=e;if(e.message==='putus')break}await new Promise(r=>setTimeout(r,500*(n+1)))}throw err}
+// Deriv kerap menjawab ralat secara rawak: ulang simbol yang gagal sahaja, simpan yang sudah berjaya untuk cubaan seterusnya
+const got=new Map();
+async function candles(ws,y,count,min){const g=got.get(y);if(g&&sec()-g.at<240)return g.c;let err;for(let n=0;n<12;n++){try{const c=((await ws.ask({ticks_history:y,end:'latest',style:'candles',granularity:3600,count,adjust_start_time:1})).candles||[]).map(b=>({t:+b.epoch,h:+b.high,l:+b.low,c:+b.close}));if(c.length>=min){got.set(y,{at:sec(),c});return c}err=Error('kurang')}catch(e){err=e;if(e.message==='putus')break}await new Promise(r=>setTimeout(r,Math.min(1500,300*(n+1))))}throw err}
 function usdOf(C){   // indeks dolar anggaran dari 6 pasangan
  const M=C.map(c=>new Map(c.map(b=>[b.t,b.c]))),ts=C[0].map(b=>b.t).filter(t=>M.every(m=>m.has(t)));if(ts.length<60)throw Error('kurang');const W=PAIRS.reduce((a,p)=>a+p[2],0);
  const x=ts.map(t=>PAIRS.reduce((a,p,i)=>a+p[1]*p[2]*Math.log(M[i].get(t)),0)/W),n=x.length-1,ch=b=>(Math.exp(x[n]-x[Math.max(0,n-b)])-1)*100;
@@ -22,12 +23,12 @@ function goldOf(x,ag){
  const m=x.length-1,ch=b=>(x[m].c/x[Math.max(0,m-b)].c-1)*100,a=x.slice(-24),w=x.slice(-120),hi=Math.max(...a.map(b=>b.h)),lo=Math.min(...a.map(b=>b.l)),h5=Math.max(...w.map(b=>b.h)),l5=Math.min(...w.map(b=>b.l)),k=ag?ag.length-1:0;
  return{h1:ch(1),h4:ch(4),d1:ch(24),w1:ch(120),tr:trend(x.map(b=>Math.log(b.c))),hi,lo,h5,l5,pos5:(x[m].c-l5)/((h5-l5)||1)*100,ag24:k>=24?(ag[k].c/ag[k-24].c-1)*100:null,at:sec()}}
 async function load(){
- if(busy||box.hidden||document.hidden||app.dataset.tab!=='main'||sec()<next)return;busy=true;next=sec()+60;let ws=null,ok=true;
+ if(busy||box.hidden||document.hidden||app.dataset.tab!=='main'||sec()<next)return;busy=true;next=sec()+15;let ws=null,ok=true;
  const macro=(async()=>{const r=await fetch(MK,{cache:'no-store'});if(!r.ok)throw 0;const m=await r.json();if(m&&(m.yield||m.cot))D.makro=m})().catch(()=>{ok=false});
  try{for(const u of EP){try{ws=await connect(u);break}catch{}}if(!ws)throw 0;
   const res=await Promise.allSettled([Promise.all(PAIRS.map(p=>candles(ws,p[0],150,60))).then(c=>{D.usd=usdOf(c)}),(async()=>{const x=await candles(ws,'frxXAUUSD',150,60);D.gold=goldOf(x,await candles(ws,'frxXAGUSD',30,25).catch(()=>null))})()]);
   if(res.some(r=>r.status==='rejected'))ok=false}catch{ok=false}finally{ws?.close()}
- await macro;if(ok)next=sec()+EVERY;try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}busy=false;draw()}
+ await macro;next=sec()+(ok?EVERY:15);if(ok)got.clear();try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}busy=false;draw()}
 
 /* ---- papar ---- */
 const pc=v=>(Math.abs(v)<.005?'':v>0?'+':'')+(Math.abs(v)<.005?0:v).toFixed(2)+'%',clamp=v=>Math.max(-1,Math.min(1,v)),nf=v=>Number(v).toLocaleString('en-US'),px=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
