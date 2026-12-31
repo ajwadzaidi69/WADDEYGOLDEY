@@ -52,7 +52,7 @@ function cards(){
  const X2=L.tx||L.tb,tx=PO().filter(z=>z!==o).map(z=>`<div class="row"><span class="dim">${GN[gi(z)]}${z.d>0?'BUY':'SELL'} x${+z.n} @ ${f(z.e,L.dg)}</span><b class="${k(+z.pl)}">${s(+z.pl)}</b></div>`+(+z.tp?`<div class="row"><span class="dim">Sasaran ${GN[gi(z)].toLowerCase()}</span><b>${f(z.tp,L.dg)}, ${lagi2(z)}</b></div>`:'')+(z===L.tb&&L.ba&&+L.ba[0]>0&&+z.f&&!+z.ad?`<div class="row"><span class="dim">Tambah ${+L.ba[0]} layer pada +${f(L.ba[1],0)}</span><b>${f(+z.f+z.d*L.ba[1]*pip,L.dg)}, ${lagi2({tp:+z.f+z.d*L.ba[1]*pip,d:z.d},1)}</b></div>`:'')).join('');
  const g0=goal(),tgt=(g0?`<div class="row"><span class="dim">Sasaran dot +${f(L.bp[0],0)}</span><b>${f(g0,L.dg)}, ${lagi2({tp:g0,d:o.d})}</b></div>`:'');
  // EA sedang menunggu harga undur sebelum tutup rugi (v6.16): [mula, minit, pip]
- const wt=o&&Array.isArray(o.wt)?`<div class="row"><span class="dim">Tunggu harga undur</span><b>${f(o.wt[2],0)} pip, paling lewat ${hm(+o.wt[0]+o.wt[1]*60)}</b></div>`:'';
+ const wt=o&&Array.isArray(o.wt)?`<div class="row"><span class="dim">Tunggu undur ${f(o.wt[2],0)} pip</span><b>paling lewat ${hm(+o.wt[0]+o.wt[1]*60)}</b></div>`:'';
  $('open').innerHTML=o?`<div class="rows" style="margin-top:12px"><div class="row"><span class="dim">Dot ${o.d>0?'BUY':'SELL'} x${+o.n} @ ${f(o.e,L.dg)}</span><b class="${k(+o.pl)}">${s(+o.pl)}</b></div>${wt}${tgt}${tx}${L.how&&!+o.s&&!+o.g?`<div class="row"><span class="dim">Tutup bila</span><b>${esc(L.how).split(' | ').join('<br>')}</b></div>`:`<div class="row"><span class="dim">Stop untung</span><b>${+o.s?f(o.s,L.dg)+', kunci '+pp((o.s-o.e)*o.d/pip):+o.g?'Mula di '+f(o.g,L.dg):'Belum ada'}</b></div>`}${info}</div>`
   :`${X2?'':`<h2>${MN().length?'EA tiada trade':'Tiada trade'}</h2>`}<div class="rows" style="margin-top:8px">${tx}${info}</div><div class="why"><small>${X2?'Kenapa layer dot belum entry?':'Kenapa EA belum entry?'}</small><p>${esc(L.why)}</p></div>`;
  $('man').innerHTML=MN().map(z=>`<div class="row"><span class="dim">Manual ${bs(z.d)} x${+z.n} @ ${f(z.e,L.dg)}</span><b class="${k(+z.pl)}">${s(+z.pl)}</b></div>`).join('');$('man').hidden=!MN().length;tri();
@@ -62,7 +62,7 @@ function cards(){
  let v=0,pk=0,mx=0;EAT().forEach(x=>{v+=x[4];pk=Math.max(pk,v);mx=Math.max(mx,pk-v)});v+=fl();pk=Math.max(pk,v);const nowDd=pk-v;mx=Math.max(mx,nowDd,+L.dd||0);   // susut hari ini termasuk trade berjalan, jadi susut 30 hari tak boleh lebih kecil
  const ref=(HAD+HADT*(+L.tl||0))*(+L.pm||.8)/.8,bad=mx>ref,sp=+L.sprA,hi=sp>SPR,part=+L.cap>0?Math.min(1,L.left/L.cap):0;
  $('risk').innerHTML=`<div class="row"><span class="dim">Susut dari puncak hari ini</span><b>${f(L.dd)} ${cur}</b></div>`+(+L.lp?`<div class="row"><span class="dim">Baki had rugi harian ${+L.lp}%${rec()&&(MN().length||T.some(x=>x[6]===3&&x[1]>=L.day))?'<br><small>termasuk trade manual</small>':''}</span><b>${f(L.left)} ${cur}</b></div><div class="bar"><i style="width:${part*100}%;${part<.4?'background:var(--dn)':''}"></i></div>`:'')
- +`<div class="row"><span class="dim">Susut terbesar 30 hari</span><b class="${bad?'dn':''}">${f(mx)} ${cur}</b></div><div class="row"><span class="dim">Paras amaran susut</span><b>${f(ref,0)} ${cur}</b></div><div class="row"><span class="dim">Purata spread, ${+L.sprN} entry</span><b class="${hi?'dn':''}">${+L.sprN?f(sp,1)+' pip':'Belum ada'}${hi?', tinggi':''}</b></div>`
+ +`<div class="row"><span class="dim">Susut terbesar 30 hari</span><b class="${bad?'dn':''}">${f(mx)} ${cur}</b></div><div class="row"><span class="dim">Paras amaran susut</span><b>${f(ref,0)} ${cur}</b></div><div class="row"><span class="dim">Purata spread, ${+L.sprN||0} entry</span><b class="${hi?'dn':''}">${+L.sprN?f(sp,1)+' pip':'Belum ada'}${hi?', tinggi':''}</b></div>`
  +(bad?`<p class="warn" style="margin-top:12px">Susut dah melepasi paras amaran. Pertimbangkan OFF dulu.</p>`:'');
  seen();const Z=spanAll().filter(x=>Fi==='all'||(Fi==='man')===(x[6]===3)).reverse();$('tc').textContent=Z.length+' trade';$('fil').hidden=!rec();document.querySelectorAll('#fil button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===Fi));$('copy').hidden=Fi!=='man'||!Z.length;
  const m0=(merge(),M[0]?.[0][0]??1e12),LT=letAll(),sc=A.map(x=>LT[lk(x)]).filter(x=>x?.t);$('vs').hidden=!sc.length;$('vs').innerHTML=`Tutup sendiri lawan biar EA tutup: <b>waddey ${sc.filter(x=>x.win>0).length}, EA ${sc.filter(x=>x.win<0).length}</b>`;$('list').innerHTML=Z.slice(0,show).map(x=>`<li${x[0]>=m0?` data-k="${key(x)}"`:''}><span class="tag ${x[2]<0?'s':''}">${x[2]>0?'BUY':'SELL'}</span><span>${dm(x[1])}, ${hm(x[1])}<br><small>${Math.max(1,Math.round((x[1]-x[0])/60))} minit @ ${f(x[3],L.dg)}${x[6]?', '+GN[x[6]].trim().toLowerCase():''}${x[7]?` x${+x[7]}, lot ${f(x[8])}`:''}${why(x)?'<br>'+why(x):''}${x[6]===3?'<br><span class="let">'+masuk(x)+tahap(x).map(q=>'<br>'+q).join('')+'</span>':''}${LT[lk(x)]?'<br><span class="let">'+letTxt(LT[lk(x)])+'</span>':''}</small>${x[0]>=m0?'<button class="go">Tengok di chart \u203a</button>':''}</span><b class="${k(x[4])}">${s(x[4])}</b></li>`).join('')||'<li style="display:block" class="dim no">Belum ada trade.</li>';
@@ -146,23 +146,28 @@ function zoom(w,x){
 }
 // EA kalau dibiarkan: ulang peraturan tutup layer dot pada candle M1 tertutup selepas pengguna tutup sendiri.
 // Q = [[t,o,h,l,c],maLaju,maPerlahan]. Pulangkan {t, p (harga bid), w (sebab)} atau null jika belum tutup
-function letRun(Q,x,N,pip,B){   // B = [sasaran TUTUP SEMUA dalam pip, 1 = kira dari layer pertama]
- const e0=B&&+B[0]&&+B[1]?Q.find(q=>q[0][0]+60>x[0])?.[0][1]??x[3]:x[3];
- const d=x[2],z=[-1,1].map(()=>({lv:-1e9,b:-1e5,n:0,a:false,f:false})),K=60;let atr=0,al=null;
- for(let i=0;i<Q.length-1;i++){const[t,,H,Lo,cl]=Q[i][0],pc=i?Q[i-1][0][4]:cl,tr=Math.max(H,pc)-Math.min(Lo,pc),nx=Q[i+1][0];
-  z.forEach((F,q)=>{const s=q?1:-1,h=s>0?H:-Lo,l=s>0?Lo:-H;F.f=false;if(i<200)return;
+// U = peraturan EA v6.13 ke atas: real (gagal tembus tepat), ru [kali ATR, pip] (melonjak), so [pip, minit] (tunggu undur), sp = spread
+function letRun(Q,x,N,pip,B,U={}){   // B = [sasaran TUTUP SEMUA dalam pip, 1 = kira dari layer pertama]
+ const e0=B&&+B[0]&&+B[1]?Q.find(q=>q[0][0]+60>x[0])?.[0][1]??x[3]:x[3],[ru,rp]=U.ru||[0,0],[so,sm]=U.so||[0,0];
+ const d=x[2],z=[-1,1].map(()=>({lv:-1e9,b:-1e5,n:0,a:false,f:false})),K=60,sp=d<0?+U.sp||0:0,TR=[];let atr=0,al=null,sT=0,sL=0,rs=0;
+ for(let i=0;i<Q.length-1;i++){const[t,op,H,Lo,cl]=Q[i][0],pc=i?Q[i-1][0][4]:cl,tr=Math.max(H,pc)-Math.min(Lo,pc),nx=Q[i+1][0],r100=TR.length>=100?rs/100:0;
+  z.forEach((F,q)=>{const s=q?1:-1,h=s>0?H:-Lo,l=s>0?Lo:-H;let tc=false;F.f=false;if(i<200)return;
    if(i-F.b>120){let at=0;F.lv=-1e9;for(let k=0;k<K;k++){const b=Q[i-K+k][0],v=s>0?b[2]:-b[3];if(v>F.lv){F.lv=v;at=k}}F.b=i-K+at;F.n=1;F.a=false;for(let k=at;k<K;k++){const b=Q[i-K+k][0];if(F.lv-(s>0?b[3]:-b[2])>=3*atr)F.a=true}}
-   if(h>F.lv+atr){F.lv=h;F.b=i;F.n=1;F.a=false}else if(F.a&&h>=F.lv-atr){F.n++;F.a=false;F.lv=Math.max(F.lv,h)}
-   if(!F.a&&F.lv-l>=3*atr){F.a=true;F.f=F.n>=N}});
-  atr=i<100?(atr*i+tr)/(i+1):atr+(tr-atr)/100;
+   if(h>F.lv+atr){F.lv=h;F.b=i;F.n=1;F.a=false}else if(F.a&&h>=F.lv-atr){F.n++;tc=true;F.a=false;F.lv=Math.max(F.lv,h)}
+   if(!F.a&&F.lv-(U.real&&tc?s*cl:l)>=3*atr){F.a=true;F.f=F.n>=N}});
+  atr=i<100?(atr*i+tr)/(i+1):atr+(tr-atr)/100;TR.push(tr);rs+=tr;if(TR.length>100)rs-=TR.shift();
   const m=Q[i][1]===null||Q[i][2]===null?0:Math.sign(Q[i][1]-Q[i][2]);
   if(nx[0]>x[0]-60){if(al===null)al=m!==-d;if(m===d)al=true}
-  if(t>=x[1]&&((d>0?Lo:H)-x[3])*d<=-500*pip)return{t,p:x[3]-d*500*pip,w:3};
+  if(t>=x[1]){
+   if(((d>0?Lo:H)+sp-x[3])*d<=-500*pip)return{t,p:x[3]-d*500*pip-sp,w:3};
+   const hit=[];if(B&&+B[0])hit.push([e0+d*B[0]*pip-sp,4]);
+   if(ru&&r100&&i>1){const pr=[i-1,i-2].map(j=>Q[j][0][d>0?3:2]),first=d>0?cl>=op:cl<op,ex=[...pr,op,...(first?[d>0?Lo:H]:[])],ba=d>0?Math.min(...ex):Math.max(...ex),A=ba+d*ru*r100,P=e0+d*rp*pip-sp;hit.push([d>0?Math.max(A,P):Math.min(A,P),12])}
+   hit.sort((a,b)=>(a[0]-b[0])*d);if(hit.length&&((d>0?H:Lo)-hit[0][0])*d>=0)return{t,p:d>0?Math.max(op,hit[0][0]):Math.min(op,hit[0][0]),w:hit[0][1]}}
+  let wait=false;if(m!==-d)sT=0;else if(so&&al!==false&&nx[0]>x[0]){const g=(nx[1]+sp-x[3])*d/pip;if(!sT){sT=nx[0];sL=g}sL=Math.min(sL,g);wait=g<0&&g-sL<so&&nx[0]-sT<sm*60}
   if(nx[0]<=x[1])continue;
-  if(B&&+B[0]&&t>=x[1]&&((d>0?H:Lo)-e0)*d>=B[0]*pip)return{t,p:e0+d*B[0]*pip,w:4};
   if(nx[0]-t>1800)return{t:t+60,p:cl,w:8};
   if(N>0&&z[d>0?1:0].f&&m===d)return{t:nx[0],p:nx[1],w:2};
-  if(m===-d&&al!==false)return{t:nx[0],p:nx[1],w:1}}
+  if(m===-d&&al!==false&&!wait)return{t:nx[0],p:nx[1],w:1}}
  return null}
 // ingat bilangan layer semasa trade terbuka, dan simpan hasil "kalau dibiarkan" kerana candle hanya ada 24 jam
 const mem=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k))||{};localStorage.setItem(k,JSON.stringify(v))}catch{return{}}};
@@ -170,9 +175,10 @@ const MAN=[9,10,22],lk=x=>x[0]+'_'+x[1];
 function seen(){const o=L.tr;if(DEMO||!o)return;const b=mem('wg-n'),n=+o.n;if(b[o.t]!==n){b[o.t]=n;const z=Object.keys(b).sort((a,c)=>a-c);while(z.length>60)delete b[z.shift()];mem('wg-n',b)}}
 function letAll(){
  const b=mem('wg-let'),nb=mem('wg-n'),out={},pip=+L.pip||.1,N=+(/gagal tembus (\d+)/i.exec(L.set||'')?.[1]||0),u=+L.ord?+L.pm/+L.ord:0,keep={};let ch=false;
+ const st=L.set||'',two=q=>{const z=q.exec(st);return z?[+z[1],+z[2]]:null},U={real:/gagal tembus \d+ tepat/i.test(st),ru:two(/melonjak ([\d.]+) \/ \+([\d.]+) pip/i),so:two(/tunggu undur ([\d.]+) pip \/ (\d+) minit/i),sp:(+L.sprA||+L.spr||0)*pip};
  const cost=x=>x[2]<0?(+L.sprA||+L.spr||0)*pip:0,mk=(x,z)=>{const n=nb[Object.keys(nb).find(t=>Math.abs(t-x[0])<=120)]||0,q=(z.p+cost(x)-x[3])*x[2]/pip;return{t:z.t,w:z.w,p:z.p,q,v:n&&u?q*n*u:null}};
  T.forEach(x=>{if(x[6]||!MAN.includes(x[5]%100))return;const id=lk(x);if(b[id]){out[id]=keep[id]=b[id];return}
-  const i=M.findIndex(q=>q[0][0]+60>x[1]);if(i<330)return;const z=letRun(M,x,N,pip,L.bp),m=M[i][0],o=mk(x,z||{t:0,p:L.px,w:0}),d=(o.p-(m[2]+m[3])/2)*x[2];
+  const i=M.findIndex(q=>q[0][0]+60>x[1]);if(i<330)return;const z=letRun(M,x,N,pip,L.bp,U),m=M[i][0],o=mk(x,z||{t:0,p:L.px,w:0}),d=(o.p-(m[2]+m[3])/2)*x[2];
   o.win=o.v!==null?Math.sign(x[4]-o.v):Math.abs(d)<=(m[2]-m[3])/2?0:-Math.sign(d);out[id]=o;if(z){keep[id]=o;ch=true}});
  if(ch&&!DEMO)mem('wg-let',keep);return out}
 const letTxt=o=>{const a=o.v!==null?s(o.v)+' '+esc(L.cur):pp(o.q);return o.t?`Kalau dibiarkan: ${a}, tutup ${hm(o.t)} (${WHY[o.w].replace('#',o.w===3?500:/gagal tembus (\d+)/i.exec(L.set||'')?.[1]||'')})`:`Kalau dibiarkan, setakat ini: ${a}`};
@@ -214,7 +220,8 @@ function paint(){
   if(on){const e=X(j)+(out?0:st/2);g.append(E('rect',{x:inn?a:0,y:4,width:Math.max(2,e-(inn?a:0)),height:H-b-4,fill:col,opacity:.07}),E('line',{x1:inn?a:0,x2:e,y1:y0,y2:y0,stroke:col,'stroke-width':1,opacity:.8}))}
   if(out)g.append(E('circle',{cx:X(j),cy:y1,r:on?4:3,fill:'#0f1420',stroke:x[4]>=0?'#8cc4ff':'#ff8c99','stroke-width':1.8}));
   if(inn){const q=on?6.5:5;g.append(E('path',{d:`M${a} ${y0-q*k}L${a+q} ${y0+q*.8*k}L${a-q} ${y0+q*.8*k}Z`,fill:col,stroke:'#fff','stroke-width':1.3,'stroke-linejoin':'round'}))}});
- ln.forEach(z=>{const y=Math.max(12,Math.min(H-b-2,Y(z[0])));g.append(E('line',{x1:0,x2:W-r,y1:y,y2:y,stroke:z[1],'stroke-width':1.5,'stroke-dasharray':z[2]}),E('text',{x:4,y:y+(y>30?-5:15),style:'fill:'+z[1]+';paint-order:stroke;stroke:#0f1420;stroke-width:4px;font-weight:600'},z[3]))});
+ // harga di luar chart: tulisan dan anak panah sahaja, supaya garisan tidak nampak pada harga yang salah. Tulisan yang rapat dijarakkan
+ const used=[];ln.sort((a,b)=>b[0]-a[0]).forEach(z=>{const up=z[0]>hi,dw=z[0]<lo,y=Y(z[0]);if(up||dw)z[3]=(up?'\u2191 ':'\u2193 ')+z[3];let ty=up?16:dw?H-b-6:y+(y>30?-5:15);for(let n=0;n<4&&used.some(u=>Math.abs(u-ty)<16);n++)ty=Math.max(...used)+16;if(ty>H-b-2){ty=H-b-6;while(used.some(u=>Math.abs(u-ty)<16))ty-=16}used.push(ty);if(!up&&!dw)g.append(E('line',{x1:0,x2:W-r,y1:y,y2:y,stroke:z[1],'stroke-width':1.5,'stroke-dasharray':z[2]}));g.append(E('text',{x:4,y:ty,style:'fill:'+z[1]+';paint-order:stroke;stroke:#0f1420;stroke-width:4px;font-weight:600'},z[3]))});
  if(see)g.append(E('line',{x1:0,x2:W-r,y1:py,y2:py,stroke:'#56647e'}),E('rect',{x:W-r+3,y:py-10,width:r-3,height:20,rx:4,fill:'#33415c'}),E('text',{x:W-3,y:py+4.5,'text-anchor':'end',style:'fill:#fff'},f(L.px,L.dg>2?1:L.dg)));
  if(live){if(L.mkt!==false&&!off())g.append(E('circle',{class:'ping',cx:X(n-1),cy:py,r:4,fill:'#fff'}));g.append(E('circle',{cx:X(n-1),cy:py,r:4,fill:'#fff',stroke:'#0f1420','stroke-width':1.5}))}
  const h=E('line',{y1:4,y2:H-b,stroke:'#93a0b8','stroke-dasharray':'2 3'});g.append(h);
@@ -259,7 +266,7 @@ function equity(){
 let pick=0;
 function calendar(){
  const V=i=>{const a=L.day-i*DAY,x=EAT().filter(q=>q[1]>=a&&q[1]<a+DAY);return i?[x.reduce((u,q)=>u+q[4],0),x.length]:[+L.dn+fl(),+L.dw+ +L.dl+PO().length]},A=Array.from({length:30},(_,i)=>V(i)),mx=Math.max(1,...A.map(a=>Math.abs(a[0]))),wd=(D(L.day+DAY/2).getDay()+6)%7,first=28+wd,out=[];
- for(let i=first;i>=wd-6;i--){const v=A[i],t=L.day-i*DAY+DAY/2,ok=i>=0&&i<30,z=ok&&v[1]?v[0]:null,al=z===null?0:.22+.68*Math.sqrt(Math.abs(z)/mx),n=z===null?'':Math.abs(z)>=1000?(z/1000).toFixed(1)+'K':z.toFixed(0);
+ for(let i=first;i>=wd-6;i--){const v=A[i],t=L.day-i*DAY+DAY/2,ok=i>=0&&i<30,z=ok&&v[1]?v[0]:null,al=z===null?0:.22+.68*Math.sqrt(Math.abs(z)/mx),n=z===null?'':Math.abs(z)>=1000?(z/1000).toFixed(Math.abs(z)>=9950?0:1)+'K':z.toFixed(0);
   out.push(`<button ${ok?`data-i="${i}" aria-pressed="${i===pick}"`:'disabled'} class="${z===null?'':'hv'}" style="${z===null?'':`background:rgb(${z>=0?'38 108 196':'190 48 72'}/${al.toFixed(2)})`}" aria-label="${dm(t)}${z===null?', tiada trade':', '+s(z)}">${D(t).getDate()}<b>${z===null?'&nbsp;':(z>0?'+':'')+n.replace('-','\u2212')}</b></button>`)}
  $('cal').innerHTML=['Is','Se','Ra','Kh','Ju','Sa','Ah'].map(x=>`<small>${x}</small>`).join('')+out.join('');
  const v=A[pick];$('t2').innerHTML=`<b>${s(v[0])} ${esc(L.cur)}</b> pada ${dm(L.day-pick*DAY+DAY/2)}, `+(v[1]?v[1]+' trade':'tiada trade')+(()=>{const a=L.day-pick*DAY,x=T.filter(q=>q[6]===3&&q[1]>=a&&q[1]<a+DAY),m=x.reduce((u,q)=>u+q[4],0)+(pick?0:mfl());return x.length||(!pick&&MN().length)?`. Manual <b>${s(m)}</b>`:''})();
