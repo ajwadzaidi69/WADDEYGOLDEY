@@ -145,7 +145,7 @@ function gauge(){
 }
 
 /* ---- chart ---- */
-const nice=(a,b,m=3)=>{const r=(b-a)/m||1,p=10**Math.floor(Math.log10(r)),q=[1,2,5,10].find(z=>z*p>=r)*p,o=[];for(let v=Math.ceil(a/q)*q;v<=b+1e-9;v+=q)o.push(v);return o};
+const nice=(a,b,m=3)=>{const r=(b-a)/m||1,p=10**Math.floor(Math.log10(r)),q=[1,2,5,10].find(z=>z*p>=r)*p,o=[];for(let v=Math.ceil(a/q)*q;v<=b+1e-9&&o.length<20;v+=q)o.push(v);return o};
 const hook=(g,n,at,put)=>{let i=n-1;const go=m=>{i=Math.max(0,Math.min(n-1,m));g._b=i<n-1?n-1-i:0;put(i)};go(n-1-(g._b||0));g.onpointermove=g.onpointerdown=e=>go(at(e.clientX-g.getBoundingClientRect().left));g.onpointerleave=()=>go(n-1);g.onkeydown=e=>{if(/Arrow(Left|Right)/.test(e.key)){e.preventDefault();go(i+(e.key==='ArrowLeft'?-1:1))}}};
 // 24 jam: DY = data sehari dari EA, back = berapa candle ke belakang. Chart menunjukkan WIN candle pada satu masa
 // WIN = ruang candle yang kelihatan (zoom). back = candle di sebelah kanan yang tersembunyi; negatif = ruang kosong di depan harga semasa
@@ -277,7 +277,7 @@ function pick1(d){const A=list(),i=A.findIndex(x=>key(x)===sel),n=i<0?(d<0?A.len
 function equity(){
  const g=$('c1'),W=g.clientWidth,H=g.clientHeight,l=50,r=10,b=24,a=from(),e=Math.max(now(),a+60);if(!W)return;g.replaceChildren();const all=rec(),Q=all?[...T.map(x=>[x[1],x[4]]),...O].sort((x,y)=>x[0]-y[0]):T.map(x=>[x[1],x[4]]),end=all?+L.eq:+L.bal+fl();let v=+L.bal-Q.reduce((x,y)=>x+y[1],0);const P=[];   // O = deposit dan trade lain
  Q.forEach(x=>{if(x[0]<a)v+=x[1]});P.push([a,v]);Q.forEach(x=>{if(x[0]>=a){v+=x[1];P.push([x[0],v])}});P.push([e,end]);
- let lo=Math.min(...P.map(p=>p[1])),hi=Math.max(...P.map(p=>p[1]));const pad=(hi-lo)*.1||10;lo-=pad;hi+=pad;const X=t=>l+(t-a)/(e-a)*(W-l-r),Y=z=>8+(hi-z)/(hi-lo)*(H-b-8);
+ let lo=Math.min(...P.map(p=>p[1])),hi=Math.max(...P.map(p=>p[1]));const pad=Math.max((hi-lo)*.1,2);lo-=pad;hi+=pad;const X=t=>l+(t-a)/(e-a)*(W-l-r),Y=z=>8+(hi-z)/(hi-lo)*(H-b-8);
  nice(lo,hi).forEach(z=>g.append(E('line',{x1:l,x2:W-r,y1:Y(z),y2:Y(z),stroke:'#1b2333'}),E('text',{x:l-8,y:Y(z)+4,'text-anchor':'end'},f(z,0))));
  [0,.5,1].forEach(q=>{const t=a+(e-a)*q;g.append(E('text',{x:X(t),y:H-4,'text-anchor':['start','middle','end'][q*2]},R===1?hm(t):dm(t)))});
  const d=P.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');g.append(E('path',{d:d+`L${X(e)} ${H-b}L${l} ${H-b}Z`,fill:'#58a6ff',opacity:.1}),E('path',{d,fill:'none',stroke:'#58a6ff','stroke-width':2,'stroke-linejoin':'round'}));
