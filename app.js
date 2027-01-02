@@ -1,6 +1,6 @@
 {
 const $=i=>document.getElementById(i),C=window.DASH||{},DEMO=!C.url||!C.key,DAY=86400;
-const HAD=1850;   // paras amaran susut (USC) pada 8 x 0.01 lot (0.80 setiap pip), ikut susut terbesar v6.16 dalam kajian 2025-2026 (1,843, trend 6 + lantunan 8). Dinaikkan ikut lot
+const HAD=3500;   // paras amaran susut (USC) pada 8 x 0.01 lot (0.80 setiap pip), ikut susut terbesar dalam kajian halus 2025-2026 (3,227 hingga 3,563). Dinaikkan ikut lot
 const SPR=5;           // purata spread yang dianggap tinggi (pip): biasa 3.8 hingga 4.3, EA tolak entry atas 6
 const PUTUS=90;        // EA dikira terputus selepas sekian saat tanpa data
 const PG=15;           // baris sejarah setiap kali
